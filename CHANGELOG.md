@@ -2,6 +2,12 @@
 
 ## Non publié
 
+## v0.4.0
+Bandeau et version de l'appli, jusqu'ici recopiés dans chaque appli avec des contournements (`order: -1`, couleurs en dur). Aucune classe ni bloc existant n'est renommé ; une page qui ne remplit pas les nouveaux blocs est rendue à l'identique.
+- Nouveau bloc `banner` dans `ui/base.html`, juste avant l'en-tête, et macro `banner(title, text, kind="test", sticky=False)` : classe `ui-banner`, variantes `--test` (application en test, jaune de signalisation identique dans les deux thèmes, texte à 11:1), `--info` (annonce, par exemple une nouvelle version en ligne) et `--sticky`. Accepte un contenu riche avec `{% call %}`.
+- Nouveau bloc `brand_end`, juste après le nom de l'appli, hors du lien, et macro `version(number, title=None)` : classe `ui-brand__version`, petite et discrète, chiffres à chasse fixe.
+- Nouvelles variables `--ui-color-test-bg`, `--ui-color-test-text`, `--ui-color-test-border`.
+
 ## v0.3.1
 Correctifs, constatés en habillant meteo-planeur (interface Alpine.js).
 - Les éléments `<template>` (gabarits d'Alpine, de Vue…) restent masqués et ne comptent plus comme premier ou dernier élément d'un composant. Avant, `.ui-range__ticks > *` en faisait une graduation invisible de plus, qui décalait toutes les graduations par rapport au curseur ; même défaut pour les légendes (`ui-legend__ticks`) et la bordure du dernier bouton de `ui-segmented`.

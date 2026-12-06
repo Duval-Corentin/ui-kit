@@ -21,6 +21,22 @@
   </section>
 {%- endmacro %}
 
+{# Bandeau au-dessus de l'en-tête, à placer dans le bloc « banner » de ui/base.html.
+   kind : test (application en test, jaune) | info (annonce). Texte riche : {% call ui_c.banner("Titre") %}…{% endcall %}
+   sticky=True : reste visible en haut de la fenêtre au défilement. #}
+{% macro banner(title=None, text=None, kind="test", sticky=False) -%}
+  <div class="ui-banner ui-banner--{{ kind }}{% if sticky %} ui-banner--sticky{% endif %}" role="{{ 'note' if kind == 'test' else 'status' }}">
+    {%- if title %}<strong class="ui-banner__title">{{ title }}</strong>{% endif %}
+    {%- if caller is defined %}<span>{{ caller() }}</span>{% elif text %}<span>{{ text }}</span>{% endif -%}
+  </div>
+{%- endmacro %}
+
+{# Version de l'appli à côté de son nom, à placer dans le bloc « brand_end » de ui/base.html.
+   title : détail au survol (commit, date de mise en ligne). #}
+{% macro version(number, title=None) -%}
+  <small class="ui-brand__version"{% if title %} title="{{ title }}"{% endif %}>v{{ number }}</small>
+{%- endmacro %}
+
 {# Message. kind : info | success | warning | danger #}
 {% macro alert(message, kind="info") -%}
   <div class="ui-alert ui-alert--{{ kind }}" role="{{ 'alert' if kind == 'danger' else 'status' }}">{{ message }}</div>
