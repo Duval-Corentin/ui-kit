@@ -2,6 +2,10 @@
 // - Thème (auto, clair, sombre) : appliqué avant l'affichage pour éviter un éclair de
 //   l'autre thème, puis boutons [data-ui-theme] (macro theme_switch). Choix gardé dans
 //   localStorage sous la clé « theme ».
+// - Taille du texte (normal, large, xlarge) : <html data-text-size>, appliquée avant l'affichage,
+//   boutons [data-ui-text-size] du menu Réglages, choix gardé sous la clé « text_size ».
+// - Langue : boutons [data-ui-lang] ; pose le cookie « lang » (un an) et recharge la page, que le
+//   serveur rend dans cette langue.
 // - Menus <details class="ui-menu"> : fermés par un clic à l'extérieur ou la touche Échap.
 (function () {
   var racine = document.documentElement;
@@ -31,6 +35,38 @@
     appliquerTheme(theme);
   }
 
+  var TAILLES = ["normal", "large", "xlarge"];
+
+  function lireTaille() {
+    try {
+      var t = localStorage.getItem("text_size");
+      return TAILLES.indexOf(t) > 0 ? t : "normal";
+    } catch (e) {
+      return "normal";
+    }
+  }
+
+  function appliquerTaille(taille) {
+    if (taille === "normal") delete racine.dataset.textSize;
+    else racine.dataset.textSize = taille;
+    document.querySelectorAll("[data-ui-text-size]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.uiTextSize === taille));
+    });
+  }
+
+  function choisirTaille(taille) {
+    try {
+      if (taille === "normal") localStorage.removeItem("text_size");
+      else localStorage.setItem("text_size", taille);
+    } catch (e) {}
+    appliquerTaille(taille);
+  }
+
+  function choisirLangue(langue) {
+    document.cookie = "lang=" + encodeURIComponent(langue) + "; path=/; max-age=31536000; SameSite=Lax";
+    location.reload();
+  }
+
   function fermerMenus(sauf) {
     document.querySelectorAll("details.ui-menu[open]").forEach(function (m) {
       if (m !== sauf) m.removeAttribute("open");
@@ -46,6 +82,7 @@
   }
 
   appliquerTheme(lireTheme());
+  appliquerTaille(lireTaille());
 
   document.addEventListener("DOMContentLoaded", function () {
     appliquerTheme(lireTheme());
@@ -56,6 +93,7 @@
       basculerNav(false);
       bouton.hidden = false;
     }
+    appliquerTaille(lireTaille());
   });
 
   document.addEventListener("click", function (ev) {
@@ -67,6 +105,10 @@
     } else if (!ev.target.closest(".ui-header") || ev.target.closest(".ui-nav a")) {
       basculerNav(false);
     }
+    var taille = ev.target.closest("[data-ui-text-size]");
+    if (taille) choisirTaille(taille.dataset.uiTextSize);
+    var langue = ev.target.closest("[data-ui-lang]");
+    if (langue && langue.getAttribute("aria-pressed") !== "true") choisirLangue(langue.dataset.uiLang);
     fermerMenus(ev.target.closest("details.ui-menu"));
   });
 
