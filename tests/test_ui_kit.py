@@ -286,3 +286,15 @@ def test_data_macros(tmp_path: Path) -> None:
     items = '<span class="ui-statusbar__item--success">OGN reçu</span><span>Collecteur</span>'
     assert items in html
     assert '<span class="ui-statusbar__end">v1</span>' in html
+
+
+def test_mobile_nav_toggle_and_layout_helpers(client: TestClient) -> None:
+    html = client.get("/").text
+    assert 'class="ui-btn ui-btn--secondary ui-btn--sm ui-nav-toggle"' in html
+    assert 'aria-controls="ui-nav"' in html
+    css = client.get("/_ui/ui-kit.css").text
+    assert ".ui-body--narrow .ui-container" in css
+    assert ".ui-progress--full" in css
+    assert "repeat(auto-fit, minmax(17rem, 1fr))" in css
+    js = client.get("/_ui/ui-kit.js").text
+    assert "uiCollapsible" in js and "ui-nav-toggle" in js

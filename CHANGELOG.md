@@ -1,6 +1,9 @@
 # Journal des versions
 
 ## Non publié
+- Navigation mobile (`.ui-nav-toggle` + `ui-kit.js`) : sur petit écran (`<= 48rem`), un bouton « Menu » déplie la navigation verticalement au lieu de tronquer les liens en défilement horizontal ; sans script, la navigation reste visible sur sa propre ligne.
+- Grille de cartes (`.ui-grid`) : `auto-fit` à la place de `auto-fill` pour éviter une colonne vide sur 3 cartes ; `.ui-card` aligne automatiquement le bouton final en bas.
+- Mise en page bornée : `.ui-body--narrow` limite `.ui-container` à `72rem` pour les applis de contenu ; nouvelle variante `.ui-progress--full` ; bandeau compact sur mobile.
 
 ## v1.0.0
 Nouvelle charte, dense et précise, pour afficher plus de données : une charte d'instrument. **Version majeure** : couleurs, tailles et rayon changent partout. Aucune classe ni aucun bloc n'est renommé ou retiré : les gabarits existants s'affichent, plus serrés.
