@@ -200,3 +200,45 @@
     {% if action_label and action_href %}{{ button(action_label, href=action_href) }}{% endif %}
   </div>
 {%- endmacro %}
+
+{# ---------- Composants de données (1.0) ---------- #}
+
+{# Panneau : {% call ui_c.panel("Vols des 24 h", meta="23 vols") %}…{% endcall %}.
+   flush=True : contenu bord à bord (tableau). Commandes à droite du titre : écrire le panneau à la main
+   (voir la page /_charte), une macro n'a qu'un seul contenu. #}
+{% macro panel(title, meta=None, flush=False, id=None) -%}
+  <section class="ui-panel"{% if id %} aria-labelledby="{{ id }}"{% endif %}>
+    <div class="ui-panel__head"><h2 class="ui-panel__title"{% if id %} id="{{ id }}"{% endif %}>{{ title }}</h2>{% if meta %}<span class="ui-panel__meta">{{ meta }}</span>{% endif %}</div>
+    <div class="ui-panel__body{% if flush %} ui-panel__body--flush{% endif %}">{{ caller() }}</div>
+  </section>
+{%- endmacro %}
+
+{# Lectures d'instrument : items = [(libellé, valeur, unité, note, sorte)], unité, note et sorte facultatives.
+   sorte : success | warning | danger (couleur de la note). Nombres à la française. #}
+{% macro readouts(items) -%}
+  <dl class="ui-readouts">
+    {%- for item in items %}
+    {%- set label, value, unit, note, kind = (item|list + [None, None, None])[:5] %}
+    <div class="ui-readout"><dt class="ui-readout__label">{{ label }}</dt><dd class="ui-readout__value">{{ _num(value) if value is number else value }}{% if unit %}<span class="ui-readout__unit">{{ unit }}</span>{% endif %}</dd>{% if note %}<dd class="ui-readout__note{% if kind %} ui-readout__note--{{ kind }}{% endif %}">{{ note }}</dd>{% endif %}</div>
+    {%- endfor %}
+  </dl>
+{%- endmacro %}
+
+{# Filtre actif retirable. Avec name et value : bouton d'envoi du formulaire englobant (retire le filtre côté serveur) ;
+   avec href : lien. #}
+{% macro chip(label, remove_label=None, href=None, name=None, value=None) -%}
+  <span class="ui-chip">{{ label }}
+    {%- if href %}<a class="ui-chip__remove" href="{{ href }}" aria-label="{{ remove_label or 'Retirer le filtre ' ~ label }}">×</a>
+    {%- elif name %}<button class="ui-chip__remove" type="submit" name="{{ name }}" value="{{ value or '' }}" aria-label="{{ remove_label or 'Retirer le filtre ' ~ label }}">×</button>
+    {%- endif %}</span>
+{%- endmacro %}
+
+{# Barre d'état : items = [texte] ou [(texte, sorte)], sorte : success | warning | danger ; end = texte calé à droite. #}
+{% macro statusbar(items, end=None) -%}
+  <footer class="ui-statusbar">
+    {%- for item in items %}
+    {%- if item is string %}<span>{{ item }}</span>{% else %}<span class="ui-statusbar__item--{{ item[1] }}">{{ item[0] }}</span>{% endif %}
+    {%- endfor %}
+    {%- if end %}<span class="ui-statusbar__end">{{ end }}</span>{% endif %}
+  </footer>
+{%- endmacro %}

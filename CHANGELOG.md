@@ -2,6 +2,33 @@
 
 ## Non publié
 
+## v1.0.0
+Nouvelle charte, dense et précise, pour afficher plus de données : une charte d'instrument. **Version majeure** : couleurs, tailles et rayon changent partout. Aucune classe ni aucun bloc n'est renommé ou retiré : les gabarits existants s'affichent, plus serrés.
+
+### Couleurs
+- Fond graphite neutre (`#e6e9ec`, panneaux blancs ; sombre `#0a0e12` / `#11171d`), filets de 1 px.
+- **Plus de cyan.** Chaque appli a sa couleur, pour ses actions et pour ce qui est choisi (page courante, onglet, ligne, filtre actif, focus) : `setup(app_color=…)` pose `<html data-app="…">`. Météo `meteo` bleu `#1a4589`, Journal `journal` vert `#1a5132`, Connaissances `connaissances` indigo `#4a3c96` ; réservées à de futures applis : `olive`, `bordeaux`, `prune`. Sans `app_color` : le bleu. Texte à 7:1 au moins sur les panneaux, dans les deux thèmes.
+- Administration en graphite : classe `ui-zone--admin` (sur `body` par le bloc `body_class`, ou sur une partie de page) ; étiquette `ui-zone-label` (« Gestion ») dans l'en-tête.
+- En-tête : barre de 3 px et pictogramme à la couleur de l'appli.
+- Couleurs de données : catégories `--ui-data-1` à `--ui-data-7` (Okabe et Ito, lisibles par les daltoniens), échelle continue `--ui-seq-1` à `--ui-seq-6` (avec `--ui-seq-text-light` / `--ui-seq-text-dark`), adaptée au thème sombre.
+- `--ui-color-active` et `--ui-color-accent` valent maintenant la couleur de l'appli ; nouvelle variable `--ui-color-app`.
+
+### Tailles et densité
+- Texte courant 14 px, données 13 px, libellés 12 px, nouvelle taille `--ui-text-2xs` (11 px, axes) ; titres : `h1` 20 px, `h2` 16 px, `h3` 14 px.
+- Densité compacte par défaut : contrôles et lignes de tableau de 28 px (`--ui-control-height`, nouvelle `--ui-row-height`), en-tête de 40 px, rayon de 2 px. `setup(density="comfortable" | "dense")` ou `data-density` sur un conteneur ; `ui-compact` vaut désormais `dense`. Écran tactile : commandes à 44 px.
+- Pages pleine largeur jusqu'à 1 920 px (`--ui-container: 120rem`) ; le texte des pages reste à 72 caractères par ligne.
+
+### Composants
+- Tableaux : une ligne par `--ui-row-height`, en-tête collant, `aria-sort` affiché (▲ ▼), unités en `<small>` dans l'en-tête ; `ui-table--dense` (24 px) ; `ui-table-wrap` pour un tableau qui défile.
+- Nouveaux : `ui-panel` (macro `panel`), `ui-filterbar` et `ui-chip` (macro `chip`), `ui-readouts` (macro `readouts`), `ui-statusbar` (macro `statusbar`), `ui-dot`.
+- `/_charte` : couleurs des applis, choix du thème et de la densité, composants de données.
+
+### Pour passer à la 1.0 dans une appli
+1. `@v1.0.0`, `uv lock`, et `app_color` dans l'appel à `setup`.
+2. Pages d'administration : `{% block body_class %} ui-zone--admin{% endblock %}` et `<span class="ui-zone-label">Gestion</span>` dans l'en-tête.
+3. Revoir les styles locaux qui supposent l'ancienne taille de texte (16 px) ou le cyan, puis vérifier `/_charte` et les écrans clés en clair et en sombre.
+4. Page sans gabarit (meteo-planeur) : `data-app="meteo"` sur `<html>`.
+
 ## v0.5.0
 Publiée à la place de la v0.4.0 : le tag `v0.4.0` a été posé avant le merge de la PR ui-kit#4 et désigne donc le code de la v0.3.1 (ne pas l'utiliser).
 

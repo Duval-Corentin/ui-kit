@@ -9,7 +9,44 @@
 
 {% block content %}
 <h1>Charte graphique <span class="ui-badge">v{{ ui.version }}</span></h1>
-<p class="ui-muted">Tous les composants de ui-kit, tels qu'ils s'affichent dans cette appli. Le cyan ne sert qu'à signaler ce qui est actif : page courante, ligne sélectionnée, focus clavier.</p>
+<p class="ui-muted">Tous les composants de ui-kit, tels qu'ils s'affichent dans cette appli. La couleur de l'appli marque ses actions et ce qui est choisi : page courante, ligne sélectionnée, focus clavier. Ailleurs, la couleur porte un état ou une valeur mesurée.</p>
+
+<div class="ui-row" style="margin-bottom: var(--ui-space-4)">
+  <span class="ui-muted">Thème</span> {{ ui_c.theme_switch() }}
+  <span class="ui-muted">Densité</span>
+  <div class="ui-segmented ui-segmented--sm" role="group" aria-label="Densité">
+    <button type="button" data-demo-density="comfortable" aria-pressed="false">Confortable</button>
+    <button type="button" data-demo-density="compact" aria-pressed="true">Compacte</button>
+    <button type="button" data-demo-density="dense" aria-pressed="false">Dense</button>
+  </div>
+</div>
+
+<h2>Couleurs</h2>
+<p class="ui-muted">Une couleur par appli, choisie par <code>setup(app_color=…)</code> ; graphite pour l'administration (<code>ui-zone--admin</code>). Olive, bordeaux et prune sont réservées à de futures applis.</p>
+<div class="ui-grid">
+  {% for key, label in [("meteo", "Météo Planeur"), ("journal", "Journal planeur"), ("connaissances", "Connaissances planeur"), ("olive", "Réserve : olive"), ("bordeaux", "Réserve : bordeaux"), ("prune", "Réserve : prune"), ("admin", "Administration")] %}
+  <section class="ui-panel{% if key == "admin" %} ui-zone--admin{% endif %}"{% if key != "admin" %} data-app="{{ key }}"{% endif %} style="border-top: 3px solid var(--ui-color-app)">
+    <div class="ui-panel__head"><h3 class="ui-panel__title">{{ label }}</h3>{% if key == "admin" %}<span class="ui-zone-label">Gestion</span>{% endif %}</div>
+    <div class="ui-panel__body ui-stack">
+      <table class="ui-table"><tbody><tr><td>Ligne</td><td class="num">2 150</td></tr><tr aria-selected="true"><td>Ligne choisie</td><td class="num">2 400</td></tr></tbody></table>
+      <div class="ui-row">{{ ui_c.button("Action") }}<a href="#">Lien</a>{{ ui_c.chip("Filtre actif") }}</div>
+    </div>
+  </section>
+  {% endfor %}
+</div>
+
+<h3>Couleurs des données</h3>
+<div class="ui-row">
+  {% for n, label in [(1, "Planeur"), (2, "Remorqueur"), (3, "ULM"), (4, "Avion"), (5, "Hélicoptère"), (6, "Autre"), (7, "Paramoteur")] %}
+  <span class="ui-row" style="gap: var(--ui-space-1)"><span class="ui-dot" style="--dot: var(--ui-data-{{ n }})"></span>{{ label }} <code class="ui-muted">--ui-data-{{ n }}</code></span>
+  {% endfor %}
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 40rem; margin-top: var(--ui-space-2); font-size: var(--ui-text-xs)">
+  {% for n, label in [(1, "< 0,5"), (2, "0,5 à 1"), (3, "1 à 1,5"), (4, "1,5 à 2"), (5, "2 à 3"), (6, "> 3 m/s")] %}
+  <span style="padding: var(--ui-space-1) var(--ui-space-2); background: var(--ui-seq-{{ n }}); color: var(--ui-seq-text-{{ 'light' if n < 4 else 'dark' }})">{{ label }}</span>
+  {% endfor %}
+</div>
+
 
 <h2>Données</h2>
 {% call ui_c.card("Niveau de la journée") %}
@@ -88,8 +125,8 @@
   </tbody>
 </table>
 
-<h2>Densité resserrée</h2>
-<p class="ui-muted">Classe <code>ui-compact</code> sur un conteneur : espacements et hauteur des contrôles réduits, pour les écrans riches.</p>
+<h2>Densité dense</h2>
+<p class="ui-muted"><code>data-density="dense"</code> (ou la classe <code>ui-compact</code>) sur un conteneur : texte, espacements et hauteur des lignes réduits. Toute l'appli : <code>setup(density="dense")</code>.</p>
 <div class="ui-compact">
   <table class="ui-table">
     <thead><tr><th>Heure</th><th class="num">Plafond (m)</th><th class="num">Thermique (m/s)</th><th class="num">Vent (kt)</th></tr></thead>
@@ -104,6 +141,41 @@
     {{ ui_c.button("Réinitialiser", variant="secondary") }}
   </div>
 </div>
+
+<h2>Composants de données</h2>
+<p class="ui-muted">Panneau avec titre et commandes, barre de filtres, tableau à en-tête collant et tri, barre d'état, lectures d'instrument.</p>
+<section class="ui-panel">
+  <div class="ui-panel__head">
+    <h3 class="ui-panel__title">Vols des 24 h</h3><span class="ui-panel__meta">4 vols sur 23</span>
+    <div class="ui-panel__actions"><button type="button" class="ui-btn ui-btn--secondary ui-btn--sm">Exporter CSV</button></div>
+  </div>
+  <form class="ui-filterbar">
+    <label><span class="ui-filterbar__label">Type</span><select class="ui-input ui-select"><option>Planeurs</option><option>Tous</option></select></label>
+    <label><span class="ui-filterbar__label">Terrain</span><input class="ui-input" type="search" placeholder="LFQO" size="8"></label>
+    {{ ui_c.chip("Durée > 1 h", name="duree", value="") }}
+    <span class="ui-filterbar__end">Total 18 h 42</span>
+  </form>
+  <div class="ui-table-wrap" style="max-height: 12rem">
+    <table class="ui-table">
+      <thead><tr><th scope="col">Aéronef</th><th scope="col">Modèle</th><th scope="col" class="num" aria-sort="ascending">Décollage</th><th scope="col" class="num">Durée</th><th scope="col" class="num">Alt. max <small>m</small></th><th scope="col" class="num">Distance <small>km</small></th></tr></thead>
+      <tbody>
+        <tr><td><span class="ui-dot" style="--dot: var(--ui-data-1)"></span> F-CLAE</td><td>Arcus M</td><td class="num">11:20</td><td class="num">6 h 10</td><td class="num">2 250</td><td class="num">402</td></tr>
+        <tr aria-selected="true"><td><span class="ui-dot" style="--dot: var(--ui-data-1)"></span> F-CLRN</td><td>ASG 29</td><td class="num">11:42</td><td class="num">5 h 16</td><td class="num">2 140</td><td class="num">312</td></tr>
+        <tr><td><span class="ui-dot" style="--dot: var(--ui-data-2)"></span> F-BSTR</td><td>Remorqueur</td><td class="num">11:38</td><td class="num">0 h 13</td><td class="num">620</td><td class="num"></td></tr>
+        <tr><td><span class="ui-dot" style="--dot: var(--ui-data-1)"></span> F-CGTB</td><td>LS 8</td><td class="num">12:05</td><td class="num">3 h 26</td><td class="num">1 960</td><td class="num">214</td></tr>
+      </tbody>
+    </table>
+  </div>
+  {{ ui_c.statusbar([("OGN reçu il y a 3 s", "success"), "Collecteur en marche", ("openAIP à mettre à jour", "warning")], end="Données : Open Glider Network") }}
+</section>
+
+<h3>Lectures d'instrument</h3>
+{{ ui_c.readouts([
+  ("Plafond prévu", 2150, "m", "+150 m sur hier", "success"),
+  ("Vario moyen", "2,4", "m/s", "calage +8 %"),
+  ("Vent à 1 500 m", "250°/15", "kt", "rafales 25 kt", "warning"),
+  ("Base des cumulus", 1900, "m"),
+]) }}
 
 <h2>Composants d'application</h2>
 <p class="ui-muted">Pour les interfaces riches. Voir aussi la <a href="{{ request.url.path.rstrip('/') }}/plein-ecran">mise en page plein écran</a>.</p>
@@ -192,4 +264,18 @@
 
 <h2>État vide</h2>
 {{ ui_c.empty("Aucun favori", "Ajoute un terrain en favori pour le retrouver ici.", "Ajouter un terrain", "#") }}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Démonstration seulement : densité appliquée à toute la page
+  document.querySelectorAll("[data-demo-density]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var d = b.dataset.demoDensity;
+      if (d === "compact") delete document.documentElement.dataset.density;
+      else document.documentElement.dataset.density = d;
+      document.querySelectorAll("[data-demo-density]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+    });
+  });
+</script>
 {% endblock %}

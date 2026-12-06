@@ -4,7 +4,7 @@ Charte graphique partagée par toutes les applis. Lis `README.md`.
 
 ## Principes
 - Tout ce qui est visuel passe par des variables CSS `--ui-*` et des classes `ui-*`. Pas de couleur ni de taille en dur dans les composants.
-- Chaque composant fonctionne en thème clair et sombre, se contrôle au clavier (focus visible) et garde un contraste suffisant (WCAG AA).
+- Chaque composant fonctionne en thème clair et sombre, avec chaque couleur d'appli (`data-app`) et en administration (`ui-zone--admin`), se contrôle au clavier (focus visible) et garde le contraste de la charte : 7:1 pour le texte.
 - Un nouveau composant = une classe CSS + une macro dans `macros.html` (si utile) + un exemple dans `demo.html` + un test.
 - Ne renomme ni ne supprime une classe ou un bloc existant sans version majeure : toutes les applis en dépendent.
 

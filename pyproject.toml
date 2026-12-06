@@ -1,6 +1,6 @@
 [project]
 name = "ui-kit"
-version = "0.5.0"
+version = "1.0.0"
 description = "Charte graphique commune de la plateforme (CSS + gabarits Jinja)"
 readme = "README.md"
 requires-python = ">=3.12"

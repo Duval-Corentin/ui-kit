@@ -9,6 +9,7 @@ Utilisation dans une appli FastAPI (ou Starlette) :
         templates_dir=Path(__file__).parent / "templates",
         app_name="Budget",
         nav=[NavItem("Accueil", "/"), NavItem("Comptes", "/comptes")],
+        app_color="journal",
     )
 
 Les gabarits de l'appli étendent ensuite ``ui/base.html`` et importent les
@@ -26,7 +27,7 @@ from starlette.requests import Request
 from starlette.staticfiles import StaticFiles
 from starlette.templating import Jinja2Templates
 
-__version__ = "0.5.0"
+__version__ = "1.0.0"
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = PACKAGE_DIR / "static"
@@ -34,7 +35,12 @@ TEMPLATES_DIR = PACKAGE_DIR / "templates"
 STATIC_URL = "/_ui"
 DEMO_URL = "/_charte"
 
-__all__ = ["DEMO_URL", "STATIC_URL", "NavItem", "__version__", "setup"]
+# Couleur de chaque appli (<html data-app>) ; olive, bordeaux, prune : pour de futures applis.
+# L'administration n'a pas de couleur d'appli : elle prend la classe ui-zone--admin (graphite).
+APP_COLORS = ("meteo", "journal", "connaissances", "olive", "bordeaux", "prune")
+DENSITIES = ("comfortable", "compact", "dense")
+
+__all__ = ["APP_COLORS", "DEMO_URL", "DENSITIES", "STATIC_URL", "NavItem", "__version__", "setup"]
 
 
 @dataclass(frozen=True)
@@ -52,15 +58,25 @@ def setup(
     app_name: str,
     nav: list[NavItem] | None = None,
     demo: bool = True,
+    app_color: str | None = None,
+    density: str | None = None,
 ) -> Jinja2Templates:
     """Branche la charte sur l'appli et renvoie le moteur de gabarits.
 
     - sert les fichiers statiques de la charte sous ``/_ui`` ;
     - cherche les gabarits d'abord dans ``templates_dir`` (l'appli), puis dans la charte ;
-    - expose la variable ``ui`` à tous les gabarits (nom de l'appli, navigation, version) ;
+    - expose la variable ``ui`` à tous les gabarits (nom de l'appli, navigation, version,
+      couleur de l'appli et densité, posées sur ``<html>`` par ``ui/base.html``) ;
+    - ``app_color`` : une des ``APP_COLORS`` (sinon le bleu par défaut) ; ``density`` : une des
+      ``DENSITIES`` (sinon compacte) ;
     - si ``demo``, ajoute la page ``/_charte`` qui montre tous les composants,
       et ``/_charte/plein-ecran`` pour la mise en page plein écran.
     """
+    if app_color is not None and app_color not in APP_COLORS:
+        raise ValueError(f"app_color inconnue : {app_color!r} (attendue : {', '.join(APP_COLORS)})")
+    if density is not None and density not in DENSITIES:
+        raise ValueError(f"density inconnue : {density!r} (attendue : {', '.join(DENSITIES)})")
+
     app.mount(STATIC_URL, StaticFiles(directory=STATIC_DIR), name="ui_static")
 
     env = Environment(
@@ -77,6 +93,8 @@ def setup(
         "nav": list(nav or []),
         "static": STATIC_URL,
         "version": __version__,
+        "app_color": app_color,
+        "density": density,
     }
     templates = Jinja2Templates(env=env)
 
