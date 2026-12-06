@@ -2,7 +2,9 @@
 
 ## Non publié
 
-## v0.4.0
+## v0.5.0
+Publiée à la place de la v0.4.0 : le tag `v0.4.0` a été posé avant le merge de la PR ui-kit#4 et désigne donc le code de la v0.3.1 (ne pas l'utiliser).
+
 Bandeau et version de l'appli, jusqu'ici recopiés dans chaque appli avec des contournements (`order: -1`, couleurs en dur). Aucune classe ni bloc existant n'est renommé ; une page qui ne remplit pas les nouveaux blocs est rendue à l'identique.
 - Nouveau bloc `banner` dans `ui/base.html`, juste avant l'en-tête, et macro `banner(title, text, kind="test", sticky=False)` : classe `ui-banner`, variantes `--test` (application en test, jaune de signalisation identique dans les deux thèmes, texte à 11:1), `--info` (annonce, par exemple une nouvelle version en ligne) et `--sticky`. Accepte un contenu riche avec `{% call %}`.
 - Nouveau bloc `brand_end`, juste après le nom de l'appli, hors du lien, et macro `version(number, title=None)` : classe `ui-brand__version`, petite et discrète, chiffres à chasse fixe.
