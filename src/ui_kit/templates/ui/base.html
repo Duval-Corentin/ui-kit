@@ -12,12 +12,17 @@
 <body class="ui-body{% block body_class %}{% endblock %}">
   <a class="ui-skip" href="#contenu">Aller au contenu</a>
 
+  {#- Bandeau au-dessus de l'en-tête (application en test, maintenance…) : macro « banner ». -#}
+  {% block banner %}{% endblock %}
+
   <header class="ui-header">
     <div class="ui-container ui-header__inner">
       <a class="ui-brand" href="/">
         <span class="ui-brand__mark" aria-hidden="true"></span>
         {{ ui.app_name }}
       </a>
+      {#- Juste après le nom de l'appli, hors du lien : version (macro « version »). -#}
+      {% block brand_end %}{% endblock %}
       <nav class="ui-nav" aria-label="Navigation principale">
         {% block nav %}
           {% for item in ui.nav %}

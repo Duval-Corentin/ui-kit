@@ -52,6 +52,11 @@
   --ui-color-success-bg: #e4f0e7;
   --ui-color-warning-bg: #f7eeda;
   --ui-color-danger-bg: #f8e5e3;
+  /* Bandeau « application en test » : jaune de signalisation, identique dans les deux thèmes
+     pour être reconnu d'un coup d'œil (texte à 11:1). */
+  --ui-color-test-bg: #ffd84d;
+  --ui-color-test-text: #2b2300;
+  --ui-color-test-border: #c9a300;
 
   /* Typographie : échelle resserrée, adaptée aux écrans chargés */
   --ui-font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
@@ -225,8 +230,26 @@ template { display: none !important; }
 .ui-nav a[aria-current="page"] { color: var(--ui-color-text); box-shadow: inset 0 -2px 0 var(--ui-color-active); }
 .ui-nav a:focus-visible { border-radius: 0; box-shadow: inset 0 0 0 2px var(--ui-color-active); }
 /* Commandes à droite de l'en-tête (bloc header_end) : menus, choix du thème… */
+/* Version de l'appli, juste après son nom (bloc brand_end) : l'écart de l'en-tête est ramené à un petit espace. */
+.ui-brand__version {
+  align-self: center; margin-left: calc(var(--ui-space-2) - var(--ui-space-6));
+  font-size: var(--ui-text-xs); font-weight: 400; color: var(--ui-color-muted);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
 .ui-header__end { display: flex; align-items: center; gap: var(--ui-space-2); flex-shrink: 0; }
 .ui-header .ui-tabs { align-self: stretch; }
+/* Bandeau au-dessus de l'en-tête (bloc banner), sur toute la largeur.
+   --test : application en test, jaune de signalisation ; --info : annonce (nouvelle version…). */
+.ui-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--ui-space-1) var(--ui-space-3);
+  padding: var(--ui-space-2) var(--ui-space-4); font-size: var(--ui-text-sm); line-height: 1.35; text-align: center;
+  background: var(--ui-color-surface-2); color: var(--ui-color-text); border-bottom: 1px solid var(--ui-color-border);
+}
+.ui-banner__title { font-weight: 700; }
+.ui-banner--test { background: var(--ui-color-test-bg); color: var(--ui-color-test-text); border-bottom-color: var(--ui-color-test-border); }
+.ui-banner--test a { color: inherit; }
+.ui-banner--info { background: var(--ui-color-active-bg); border-bottom-color: var(--ui-color-active); }
+.ui-banner--sticky { position: sticky; top: 0; z-index: 20; }
 .ui-footer { border-top: 1px solid var(--ui-color-border); padding: var(--ui-space-4) 0; color: var(--ui-color-muted); font-size: var(--ui-text-sm); }
 
 /* ---------- 5. Composants ---------- */
@@ -616,6 +639,8 @@ textarea.ui-input { min-height: 6rem; padding-top: var(--ui-space-2); resize: ve
 @media (max-width: 40rem) {
   .ui-container { padding: 0 var(--ui-space-4); }
   .ui-header__inner { gap: var(--ui-space-3); }
+  .ui-brand__version { margin-left: calc(var(--ui-space-1) - var(--ui-space-3)); }
+  .ui-banner { padding: var(--ui-space-1) var(--ui-space-3); font-size: var(--ui-text-xs); }
   .ui-toolbar { padding: var(--ui-space-2) var(--ui-space-4); }
 }
 

@@ -76,6 +76,9 @@ def test_demo_page_renders_every_component(client: TestClient) -> None:
         "ui-select",
         "ui-dialog",
         "data-ui-theme",
+        "ui-banner--test",
+        "ui-banner--info",
+        "ui-brand__version",
     )
     for css_class in components:
         assert css_class in html
@@ -179,3 +182,44 @@ def test_templates_ignored_by_components(client: TestClient) -> None:
     assert ".ui-range__ticks > :not(template)" in css and ".ui-range__ticks > *" not in css
     assert ".ui-legend__ticks > :nth-last-child(1 of :not(template))" in css
     assert ".ui-main p { max-width: var(--ui-measure); }" in css
+
+
+def test_banner_and_version_blocks(tmp_path: Path) -> None:
+    """Bandeau avant l'en-tête et version juste après le nom, sans contournement dans l'appli."""
+    (tmp_path / "page.html").write_text(
+        '{% extends "ui/base.html" %}'
+        '{% import "ui/macros.html" as ui_c %}'
+        '{% block banner %}{{ ui_c.banner("⚠ Application en test.", "Données non fiables.") }}'
+        "{% endblock %}"
+        '{% block brand_end %}{{ ui_c.version("1.2.0", title="Commit abc1234") }}{% endblock %}',
+        encoding="utf-8",
+    )
+    html = (
+        setup(Starlette(), tmp_path, app_name="Démo", demo=False).get_template("page.html").render()
+    )
+    banner = '<div class="ui-banner ui-banner--test" role="note">'
+    assert banner in html
+    assert '<strong class="ui-banner__title">⚠ Application en test.</strong>' in html
+    assert "<span>Données non fiables.</span>" in html
+    assert html.index(banner) < html.index('<header class="ui-header">')
+    version = '<small class="ui-brand__version" title="Commit abc1234">v1.2.0</small>'
+    assert version in html
+    assert html.index("</a>") < html.index(version) < html.index('<nav class="ui-nav"')
+
+
+def test_banner_macro_kinds(tmp_path: Path) -> None:
+    (tmp_path / "b.html").write_text(
+        '{% import "ui/macros.html" as ui_c %}'
+        '{% call ui_c.banner(kind="info", sticky=True) %}Nouvelle <b>version</b>{% endcall %}',
+        encoding="utf-8",
+    )
+    html = setup(Starlette(), tmp_path, app_name="Démo", demo=False).get_template("b.html").render()
+    assert 'class="ui-banner ui-banner--info ui-banner--sticky" role="status"' in html
+    assert "<span>Nouvelle <b>version</b></span>" in html
+    assert "ui-banner__title" not in html
+
+
+def test_empty_blocks_change_nothing(client: TestClient) -> None:
+    html = client.get("/").text
+    assert "ui-banner" not in html
+    assert "ui-brand__version" not in html
