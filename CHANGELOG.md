@@ -2,6 +2,9 @@
 
 ## Non publié
 
+## v1.1.1
+- Correctif : le bouton « Menu » de la navigation (`.ui-nav-toggle`) s'affichait aussi sur grand écran, à côté des liens : `.ui-btn` passait devant la règle qui le masque. Il n'apparaît plus que sur petit écran (≤ 48rem).
+
 ## v1.1.0
 Menu **Réglages** dans l'en-tête de chaque page, par défaut (version mineure : rien à changer dans les applis pour l'avoir).
 

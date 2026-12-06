@@ -343,3 +343,11 @@ def test_text_sizes_are_defined(client: TestClient) -> None:
     js = client.get("/_ui/ui-kit.js").text
     assert ':root[data-text-size="large"]' in css and ':root[data-text-size="xlarge"]' in css
     assert '"text_size"' in js and "uiLang" in js
+
+
+def test_nav_toggle_is_hidden_on_large_screens(client: TestClient) -> None:
+    css = client.get("/_ui/ui-kit.css").text
+    # deux classes : plus fort que .ui-btn, défini plus loin dans la feuille
+    hide = css.index(".ui-header .ui-nav-toggle { display: none; }")
+    show = css.index(".ui-nav-toggle:not([hidden]) { display: inline-flex;")
+    assert hide < show
