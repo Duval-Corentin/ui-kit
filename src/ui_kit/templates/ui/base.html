@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr"{% if ui.app_color %} data-app="{{ ui.app_color }}"{% endif %}{% if ui.density %} data-density="{{ ui.density }}"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">

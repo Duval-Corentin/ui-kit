@@ -79,6 +79,16 @@ def test_demo_page_renders_every_component(client: TestClient) -> None:
         "ui-banner--test",
         "ui-banner--info",
         "ui-brand__version",
+        "ui-panel",
+        "ui-filterbar",
+        "ui-chip",
+        "ui-table-wrap",
+        "ui-statusbar",
+        "ui-readouts",
+        "ui-zone--admin",
+        'data-app="journal"',
+        "--ui-data-1",
+        "--ui-seq-6",
     )
     for css_class in components:
         assert css_class in html
@@ -223,3 +233,56 @@ def test_empty_blocks_change_nothing(client: TestClient) -> None:
     html = client.get("/").text
     assert "ui-banner" not in html
     assert "ui-brand__version" not in html
+
+
+def _render(tmp_path: Path, source: str, **options) -> str:
+    (tmp_path / "t.html").write_text(source, encoding="utf-8")
+    templates = setup(Starlette(), tmp_path, app_name="Démo", demo=False, **options)
+    return templates.get_template("t.html").render()
+
+
+def test_app_color_and_density_on_html(tmp_path: Path) -> None:
+    html = _render(tmp_path, '{% extends "ui/base.html" %}', app_color="journal", density="dense")
+    assert '<html lang="fr" data-app="journal" data-density="dense">' in html
+
+
+def test_no_app_color_by_default(tmp_path: Path) -> None:
+    html = _render(tmp_path, '{% extends "ui/base.html" %}')
+    assert '<html lang="fr">' in html
+
+
+@pytest.mark.parametrize("option", [{"app_color": "cyan"}, {"density": "aéré"}])
+def test_unknown_app_color_or_density_is_refused(tmp_path: Path, option: dict) -> None:
+    with pytest.raises(ValueError):
+        setup(Starlette(), tmp_path, app_name="Démo", demo=False, **option)
+
+
+def test_every_app_color_is_defined_in_both_themes(client: TestClient) -> None:
+    css = client.get("/_ui/ui-kit.css").text
+    for color in ui_kit.APP_COLORS:
+        rule = css.split(f'[data-app="{color}"]', 1)[1].split("}", 1)[0]
+        for var in ("--ui-app-l:", "--ui-app-d:", "--ui-app-tl:", "--ui-app-td:"):
+            assert var in rule, (color, var)
+    assert ".ui-zone--admin { --ui-app-l: #3b4650;" in css
+    assert "cyan" not in css.lower()
+
+
+def test_data_macros(tmp_path: Path) -> None:
+    html = _render(
+        tmp_path,
+        '{% import "ui/macros.html" as ui_c %}'
+        '{{ ui_c.readouts([("Plafond", 2150, "m", "+150 m", "success"), ("Vent", "250°/15")]) }}'
+        '{% call ui_c.panel("Vols", meta="4 vols", flush=True) %}<table></table>{% endcall %}'
+        '{{ ui_c.chip("Durée > 1 h", name="duree") }}'
+        '{{ ui_c.statusbar([("OGN reçu", "success"), "Collecteur"], end="v1") }}',
+    )
+    value = '<dd class="ui-readout__value">2 150<span class="ui-readout__unit">m</span></dd>'
+    assert value in html  # espace fine insécable entre les milliers
+    assert '<dd class="ui-readout__note ui-readout__note--success">+150 m</dd>' in html
+    assert '<dd class="ui-readout__value">250°/15</dd>' in html
+    assert '<h2 class="ui-panel__title">Vols</h2><span class="ui-panel__meta">4 vols</span>' in html
+    assert 'class="ui-panel__body ui-panel__body--flush"' in html
+    assert 'aria-label="Retirer le filtre Durée &gt; 1 h"' in html
+    items = '<span class="ui-statusbar__item--success">OGN reçu</span><span>Collecteur</span>'
+    assert items in html
+    assert '<span class="ui-statusbar__end">v1</span>' in html

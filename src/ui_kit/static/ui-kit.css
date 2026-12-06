@@ -3,10 +3,13 @@
    Règle : les applis utilisent ces variables et classes, jamais de couleurs
    ou de tailles « en dur ». Un besoin manquant = une évolution de ui-kit.
 
-   Parti pris : sobre et dense, pour lire beaucoup d'informations vite.
-   Une seule convention empruntée à l'avionique : le cyan, couleur des valeurs
-   choisies par le pilote sur les écrans de cockpit, signale ce qui est actif
-   ou sélectionné (page courante, ligne choisie, focus). Il ne sert à rien d'autre.
+   Parti pris (1.0) : une charte d'instrument, dense et précise, pour lire
+   beaucoup de données vite. Fond graphite neutre, filets de 1 px, rayon de 2 px,
+   données en 13 px à chasse fixe. Chaque appli a sa couleur (<html data-app>) :
+   elle marque l'appli, ses actions et ce que l'utilisateur a choisi (page
+   courante, ligne choisie, focus). L'administration est en graphite
+   (.ui-zone--admin). Ailleurs, la couleur ne porte qu'une information : état
+   (bon, attention, danger) ou valeur mesurée (--ui-data-*, --ui-seq-*).
    ========================================================================= */
 
 /* ---------- 0. Police ---------- */
@@ -28,49 +31,77 @@
 }
 
 /* ---------- 1. Jetons de design ---------- */
+
+/* Couleur de l'appli : <html data-app="…"> (setup(app_color=…)), ou data-app sur un conteneur.
+   --ui-app-l / --ui-app-d : couleur en thème clair / sombre (texte à 7:1 au moins sur les panneaux) ;
+   --ui-app-tl / --ui-app-td : teinte de sélection. Sans data-app : le bleu de Météo Planeur.
+   olive, bordeaux et prune sont réservées à de futures applis. */
+:root, [data-app="meteo"] { --ui-app-l: #1a4589; --ui-app-d: #93b6ec; --ui-app-tl: #e1e9f5; --ui-app-td: #192a40; }
+[data-app="journal"] { --ui-app-l: #1a5132; --ui-app-d: #88d2a4; --ui-app-tl: #dcede2; --ui-app-td: #14301f; }
+[data-app="connaissances"] { --ui-app-l: #4a3c96; --ui-app-d: #b8aef2; --ui-app-tl: #e8e5f6; --ui-app-td: #262043; }
+[data-app="olive"] { --ui-app-l: #484e0f; --ui-app-d: #c3cc7a; --ui-app-tl: #ecefd9; --ui-app-td: #2a2e12; }
+[data-app="bordeaux"] { --ui-app-l: #7d1f45; --ui-app-d: #f0a3c0; --ui-app-tl: #f5e1e9; --ui-app-td: #3a1626; }
+[data-app="prune"] { --ui-app-l: #622a73; --ui-app-d: #d6a8e6; --ui-app-tl: #efe2f3; --ui-app-td: #30193a; }
+/* Administration : graphite, sur la page entière ({% block body_class %} ui-zone--admin) ou une partie */
+.ui-zone--admin { --ui-app-l: #3b4650; --ui-app-d: #c2ccd5; --ui-app-tl: #e3e7ea; --ui-app-td: #222a31; }
+
 :root {
   color-scheme: light;
 
-  /* Couleurs */
-  --ui-color-bg: #f3f5f7;
+  /* Couleurs : fond graphite neutre, panneaux blancs */
+  --ui-color-bg: #e6e9ec;
   --ui-color-surface: #ffffff;
-  --ui-color-surface-2: #eef1f5;
-  --ui-color-text: #0c1d38;
-  --ui-color-muted: #3a475c;
-  --ui-color-border: #c5ceda;
-  --ui-color-border-strong: #768397;
-  --ui-color-accent: #1a4386;
-  --ui-color-accent-hover: #12336a;
-  --ui-color-accent-text: #ffffff;
-  --ui-color-active: #005761;
-  --ui-color-active-bg: #e0f1f2;
-  --ui-color-info: #1a4386;
-  --ui-color-success: #235830;
-  --ui-color-warning: #6b4500;
-  --ui-color-danger: #9c1e17;
-  --ui-color-info-bg: #e6edf8;
-  --ui-color-success-bg: #e4f0e7;
-  --ui-color-warning-bg: #f7eeda;
-  --ui-color-danger-bg: #f8e5e3;
+  --ui-color-surface-2: #f2f4f6;
+  --ui-color-text: #101820;
+  --ui-color-muted: #3f4a55;
+  --ui-color-border: #d0d6dc;
+  --ui-color-border-strong: #7d8893;
+  --ui-color-info: #1a4589;
+  --ui-color-success: #155a2b;
+  --ui-color-warning: #744300;
+  --ui-color-danger: #9b1d17;
+  --ui-color-info-bg: #e1e9f5;
+  --ui-color-success-bg: #e3f1e7;
+  --ui-color-warning-bg: #f8edd9;
+  --ui-color-danger-bg: #f9e3e1;
   /* Bandeau « application en test » : jaune de signalisation, identique dans les deux thèmes
      pour être reconnu d'un coup d'œil (texte à 11:1). */
   --ui-color-test-bg: #ffd84d;
   --ui-color-test-text: #2b2300;
   --ui-color-test-border: #c9a300;
 
-  /* Typographie : échelle resserrée, adaptée aux écrans chargés */
+  /* Données. Catégories (Okabe et Ito, lisibles par les daltoniens) : types d'aéronefs, séries.
+     Échelle continue à luminosité régulière, du plus faible au plus fort (vario, plafond…). */
+  --ui-data-1: #0072b2;
+  --ui-data-2: #e69f00;
+  --ui-data-3: #009e73;
+  --ui-data-4: #cc79a7;
+  --ui-data-5: #d55e00;
+  --ui-data-6: #56b4e9;
+  --ui-data-7: #f0e442;
+  --ui-seq-1: #eef3f6;
+  --ui-seq-2: #cfe3ec;
+  --ui-seq-3: #9cc8d9;
+  --ui-seq-4: #5ea7c2;
+  --ui-seq-5: #2b7fa6;
+  --ui-seq-6: #0b4f7a;
+  --ui-seq-text-light: #101820; /* texte sur --ui-seq-1 à 3 */
+  --ui-seq-text-dark: #ffffff;  /* texte sur --ui-seq-4 à 6 */
+
+  /* Typographie : texte courant 14 px, données 13 px, libellés 12 px, axes 11 px */
   --ui-font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --ui-font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --ui-text-xs: 0.8125rem;
-  --ui-text-sm: 0.875rem;
-  --ui-text-base: 1rem;
-  --ui-text-lg: 1.125rem;
-  --ui-text-xl: 1.375rem;
-  --ui-text-2xl: 1.75rem;
-  --ui-leading: 1.5;
-  --ui-measure: 70ch;
+  --ui-text-2xs: 0.6875rem;
+  --ui-text-xs: 0.75rem;
+  --ui-text-sm: 0.8125rem;
+  --ui-text-base: 0.875rem;
+  --ui-text-lg: 1rem;
+  --ui-text-xl: 1.25rem;
+  --ui-text-2xl: 1.5rem;
+  --ui-leading: 1.45;
+  --ui-measure: 72ch;
 
-  /* Espacements (échelle de 4px) ; .ui-compact les resserre */
+  /* Espacements (échelle de 4 px) et densité compacte par défaut */
   --ui-space-1: 0.25rem;
   --ui-space-2: 0.5rem;
   --ui-space-3: 0.75rem;
@@ -78,17 +109,28 @@
   --ui-space-6: 1.5rem;
   --ui-space-8: 2rem;
   --ui-space-12: 3rem;
-  --ui-control-height: 2.5rem;
+  --ui-control-height: 1.75rem;
+  --ui-row-height: 1.75rem;
+  --ui-header-height: 2.5rem;
 
-  /* Formes : panneaux plats, un seul rayon */
-  --ui-radius-sm: 4px;
-  --ui-radius: 4px;
-  --ui-radius-lg: 6px;
+  /* Formes : panneaux plats, filets de 1 px, un seul petit rayon */
+  --ui-radius-sm: 2px;
+  --ui-radius: 2px;
+  --ui-radius-lg: 3px;
   --ui-shadow: none;
-  --ui-shadow-overlay: 0 8px 24px rgb(12 29 56 / 0.18), 0 1px 3px rgb(12 29 56 / 0.12); /* éléments flottants seulement */
-  --ui-header-height: 3rem;
-  --ui-container: 76rem;
-  --ui-focus: 0 0 0 2px var(--ui-color-surface), 0 0 0 4px var(--ui-color-active);
+  --ui-shadow-overlay: 0 8px 24px rgb(16 24 32 / 0.18), 0 1px 3px rgb(16 24 32 / 0.12); /* éléments flottants seulement */
+  --ui-container: 120rem;
+}
+
+/* Couleurs dérivées de celle de l'appli, recalculées là où data-app ou la zone change */
+:root, [data-app], .ui-zone--admin {
+  --ui-color-app: var(--ui-app-l);
+  --ui-color-accent: var(--ui-app-l);
+  --ui-color-accent-hover: color-mix(in srgb, var(--ui-app-l) 80%, #000);
+  --ui-color-accent-text: #ffffff;
+  --ui-color-active: var(--ui-app-l);
+  --ui-color-active-bg: var(--ui-app-tl);
+  --ui-focus: 0 0 0 2px var(--ui-color-surface), 0 0 0 4px var(--ui-app-l);
 }
 
 /* Thème sombre : celui du système, ou forcé par <html data-theme="dark">.
@@ -96,61 +138,89 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --ui-color-bg: #0f1b2d;
-    --ui-color-surface: #16253a;
-    --ui-color-surface-2: #1c2e46;
-    --ui-color-text: #f1f5f9;
-    --ui-color-muted: #bac6d4;
-    --ui-color-border: #34496a;
-    --ui-color-border-strong: #6e83a1;
-    --ui-color-accent: #a8c6f5;
-    --ui-color-accent-hover: #c4d8f8;
-    --ui-color-accent-text: #0f1b2d;
-    --ui-color-active: #5fd0dc;
-    --ui-color-active-bg: #123a44;
-    --ui-color-info: #a8c6f5;
-    --ui-color-success: #93d3a0;
-    --ui-color-warning: #ebc56e;
-    --ui-color-danger: #f5a39a;
-    --ui-color-info-bg: #1a2c4a;
-    --ui-color-success-bg: #17301f;
-    --ui-color-warning-bg: #33290f;
-    --ui-color-danger-bg: #3a1d1c;
+    --ui-color-bg: #0a0e12;
+    --ui-color-surface: #11171d;
+    --ui-color-surface-2: #172029;
+    --ui-color-text: #e7edf2;
+    --ui-color-muted: #a3b2c0;
+    --ui-color-border: #253240;
+    --ui-color-border-strong: #5d6e80;
+    --ui-color-info: #93b6ec;
+    --ui-color-success: #7fd69a;
+    --ui-color-warning: #f0b860;
+    --ui-color-danger: #ff9a8f;
+    --ui-color-info-bg: #192a40;
+    --ui-color-success-bg: #12301d;
+    --ui-color-warning-bg: #352710;
+    --ui-color-danger-bg: #3a1715;
+    --ui-seq-1: #16212b; --ui-seq-2: #173a4a; --ui-seq-3: #1d5a6e; --ui-seq-4: #2b7f95; --ui-seq-5: #4fa9bd; --ui-seq-6: #8fd3e0;
+    --ui-seq-text-light: #e7edf2; --ui-seq-text-dark: #0a0e12;
     --ui-shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);
+  }
+  :root:not([data-theme="light"]), :root:not([data-theme="light"]) [data-app], :root:not([data-theme="light"]) .ui-zone--admin {
+    --ui-color-app: var(--ui-app-d);
+    --ui-color-accent: var(--ui-app-d);
+    --ui-color-accent-hover: color-mix(in srgb, var(--ui-app-d) 80%, #fff);
+    --ui-color-accent-text: #0a0e12;
+    --ui-color-active: var(--ui-app-d);
+    --ui-color-active-bg: var(--ui-app-td);
+    --ui-focus: 0 0 0 2px var(--ui-color-surface), 0 0 0 4px var(--ui-app-d);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ui-color-bg: #0f1b2d;
-  --ui-color-surface: #16253a;
-  --ui-color-surface-2: #1c2e46;
-  --ui-color-text: #f1f5f9;
-  --ui-color-muted: #bac6d4;
-  --ui-color-border: #34496a;
-  --ui-color-border-strong: #6e83a1;
-  --ui-color-accent: #a8c6f5;
-  --ui-color-accent-hover: #c4d8f8;
-  --ui-color-accent-text: #0f1b2d;
-  --ui-color-active: #5fd0dc;
-  --ui-color-active-bg: #123a44;
-  --ui-color-info: #a8c6f5;
-  --ui-color-success: #93d3a0;
-  --ui-color-warning: #ebc56e;
-  --ui-color-danger: #f5a39a;
-  --ui-color-info-bg: #1a2c4a;
-  --ui-color-success-bg: #17301f;
-  --ui-color-warning-bg: #33290f;
-  --ui-color-danger-bg: #3a1d1c;
-    --ui-shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);
+  --ui-color-bg: #0a0e12;
+  --ui-color-surface: #11171d;
+  --ui-color-surface-2: #172029;
+  --ui-color-text: #e7edf2;
+  --ui-color-muted: #a3b2c0;
+  --ui-color-border: #253240;
+  --ui-color-border-strong: #5d6e80;
+  --ui-color-info: #93b6ec;
+  --ui-color-success: #7fd69a;
+  --ui-color-warning: #f0b860;
+  --ui-color-danger: #ff9a8f;
+  --ui-color-info-bg: #192a40;
+  --ui-color-success-bg: #12301d;
+  --ui-color-warning-bg: #352710;
+  --ui-color-danger-bg: #3a1715;
+  --ui-seq-1: #16212b; --ui-seq-2: #173a4a; --ui-seq-3: #1d5a6e; --ui-seq-4: #2b7f95; --ui-seq-5: #4fa9bd; --ui-seq-6: #8fd3e0;
+  --ui-seq-text-light: #e7edf2; --ui-seq-text-dark: #0a0e12;
+  --ui-shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);
+}
+:root[data-theme="dark"], :root[data-theme="dark"] [data-app], :root[data-theme="dark"] .ui-zone--admin {
+  --ui-color-app: var(--ui-app-d);
+  --ui-color-accent: var(--ui-app-d);
+  --ui-color-accent-hover: color-mix(in srgb, var(--ui-app-d) 80%, #fff);
+  --ui-color-accent-text: #0a0e12;
+  --ui-color-active: var(--ui-app-d);
+  --ui-color-active-bg: var(--ui-app-td);
+  --ui-focus: 0 0 0 2px var(--ui-color-surface), 0 0 0 4px var(--ui-app-d);
 }
 
-/* Densité resserrée, pour les écrans riches (tableaux, panneaux de données). */
-.ui-compact {
+/* Densité : compacte par défaut ; data-density="comfortable" ou "dense" sur <html>
+   (setup(density=…)) ou sur un conteneur. .ui-compact = dense (nom gardé depuis la 0.2). */
+[data-density="comfortable"] {
+  --ui-text-sm: 0.875rem;
+  --ui-text-base: 0.9375rem;
+  --ui-control-height: 2.25rem;
+  --ui-row-height: 2.25rem;
+  --ui-header-height: 3rem;
+}
+[data-density="dense"], .ui-compact {
+  --ui-text-sm: 0.75rem;
+  --ui-text-base: 0.8125rem;
   --ui-space-3: 0.5rem;
   --ui-space-4: 0.75rem;
   --ui-space-6: 1rem;
   --ui-space-8: 1.5rem;
-  --ui-control-height: 2rem;
+  --ui-control-height: 1.5rem;
+  --ui-row-height: 1.5rem;
+  --ui-header-height: 2.25rem;
+}
+/* Écran tactile : commandes à 44 px, quelle que soit la densité */
+@media (pointer: coarse) {
+  :root, [data-density] { --ui-control-height: 2.75rem; --ui-row-height: 2.25rem; }
 }
 
 /* ---------- 2. Base ---------- */
@@ -160,6 +230,7 @@ html { -webkit-text-size-adjust: 100%; }
 
 body.ui-body {
   margin: 0;
+  font-variant-numeric: tabular-nums;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -171,13 +242,13 @@ body.ui-body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3 { line-height: 1.25; margin: 0 0 var(--ui-space-3); }
-h1 { font-size: var(--ui-text-2xl); font-weight: 700; letter-spacing: -0.01em; }
-h2 { font-size: var(--ui-text-xl); font-weight: 700; }
-h3 { font-size: var(--ui-text-lg); font-weight: 600; }
-* + h2 { margin-top: var(--ui-space-8); }
-* + h3 { margin-top: var(--ui-space-6); }
-p { margin: 0 0 var(--ui-space-4); }
+h1, h2, h3 { line-height: 1.25; margin: 0 0 var(--ui-space-2); }
+h1 { font-size: var(--ui-text-xl); font-weight: 600; letter-spacing: -0.005em; }
+h2 { font-size: var(--ui-text-lg); font-weight: 600; }
+h3 { font-size: var(--ui-text-base); font-weight: 600; }
+* + h2 { margin-top: var(--ui-space-6); }
+* + h3 { margin-top: var(--ui-space-4); }
+p { margin: 0 0 var(--ui-space-3); }
 /* Longueur de ligne confortable pour le texte des pages ; pas dans les interfaces d'application */
 .ui-main p { max-width: var(--ui-measure); }
 a { color: var(--ui-color-accent); text-underline-offset: 0.15em; }
@@ -199,23 +270,24 @@ template { display: none !important; }
 .ui-skip:focus { left: var(--ui-space-2); z-index: 10; }
 
 /* ---------- 3. Mise en page ---------- */
-.ui-container { width: 100%; max-width: var(--ui-container); margin: 0 auto; padding: 0 var(--ui-space-6); }
-.ui-main { flex: 1; padding-top: var(--ui-space-6); padding-bottom: var(--ui-space-12); }
+.ui-container { width: 100%; max-width: var(--ui-container); margin: 0 auto; padding: 0 var(--ui-space-4); }
+.ui-main { flex: 1; padding-top: var(--ui-space-4); padding-bottom: var(--ui-space-8); }
 .ui-stack > * + * { margin-top: var(--ui-space-4); }
 .ui-row { display: flex; flex-wrap: wrap; gap: var(--ui-space-3); align-items: center; }
-.ui-grid { display: grid; gap: var(--ui-space-4); grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+.ui-grid { display: grid; gap: var(--ui-space-3); grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
 
 /* ---------- 4. En-tête, navigation, pied de page ---------- */
-.ui-header { background: var(--ui-color-surface); border-bottom: 1px solid var(--ui-color-border); }
+/* Barre de 3 px à la couleur de l'appli (graphite en administration) */
+.ui-header { background: var(--ui-color-surface); border-top: 3px solid var(--ui-color-app); border-bottom: 1px solid var(--ui-color-border); }
 .ui-header__inner { display: flex; align-items: stretch; gap: var(--ui-space-6); min-height: var(--ui-header-height); }
 .ui-brand {
   display: inline-flex; align-items: center; gap: var(--ui-space-2); flex-shrink: 0;
-  font-weight: 700; font-size: var(--ui-text-base); color: var(--ui-color-text); text-decoration: none;
+  font-weight: 600; font-size: var(--ui-text-base); color: var(--ui-color-text); text-decoration: none;
 }
 .ui-brand:hover { color: var(--ui-color-text); }
-/* Silhouette de planeur vue de dessus, teintée par la couleur du texte. */
+/* Silhouette de planeur vue de dessus, à la couleur de l'appli. */
 .ui-brand__mark {
-  width: 1.375rem; height: 1.375rem; flex-shrink: 0; background: currentColor;
+  width: 1.25rem; height: 1.25rem; flex-shrink: 0; background: var(--ui-color-app);
   -webkit-mask: url("mark.svg") center / contain no-repeat;
   mask: url("mark.svg") center / contain no-repeat;
 }
@@ -223,11 +295,11 @@ template { display: none !important; }
 .ui-nav { display: flex; align-items: stretch; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
 .ui-nav a {
   display: flex; align-items: center; white-space: nowrap;
-  padding: 0 var(--ui-space-3); color: var(--ui-color-muted); text-decoration: none; font-weight: 600;
+  padding: 0 var(--ui-space-3); color: var(--ui-color-muted); text-decoration: none; font-weight: 500;
   font-size: var(--ui-text-sm); box-shadow: inset 0 -2px 0 transparent;
 }
 .ui-nav a:hover { color: var(--ui-color-text); box-shadow: inset 0 -2px 0 var(--ui-color-border-strong); }
-.ui-nav a[aria-current="page"] { color: var(--ui-color-text); box-shadow: inset 0 -2px 0 var(--ui-color-active); }
+.ui-nav a[aria-current="page"] { color: var(--ui-color-text); font-weight: 600; box-shadow: inset 0 -2px 0 var(--ui-color-active); }
 .ui-nav a:focus-visible { border-radius: 0; box-shadow: inset 0 0 0 2px var(--ui-color-active); }
 /* Commandes à droite de l'en-tête (bloc header_end) : menus, choix du thème… */
 /* Version de l'appli, juste après son nom (bloc brand_end) : l'écart de l'en-tête est ramené à un petit espace. */
@@ -242,7 +314,7 @@ template { display: none !important; }
    --test : application en test, jaune de signalisation ; --info : annonce (nouvelle version…). */
 .ui-banner {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--ui-space-1) var(--ui-space-3);
-  padding: var(--ui-space-2) var(--ui-space-4); font-size: var(--ui-text-sm); line-height: 1.35; text-align: center;
+  padding: var(--ui-space-1) var(--ui-space-3); font-size: var(--ui-text-xs); line-height: 1.35; text-align: center;
   background: var(--ui-color-surface-2); color: var(--ui-color-text); border-bottom: 1px solid var(--ui-color-border);
 }
 .ui-banner__title { font-weight: 700; }
@@ -250,14 +322,14 @@ template { display: none !important; }
 .ui-banner--test a { color: inherit; }
 .ui-banner--info { background: var(--ui-color-active-bg); border-bottom-color: var(--ui-color-active); }
 .ui-banner--sticky { position: sticky; top: 0; z-index: 20; }
-.ui-footer { border-top: 1px solid var(--ui-color-border); padding: var(--ui-space-4) 0; color: var(--ui-color-muted); font-size: var(--ui-text-sm); }
+.ui-footer { border-top: 1px solid var(--ui-color-border); padding: var(--ui-space-2) 0; color: var(--ui-color-muted); font-size: var(--ui-text-xs); }
 
 /* ---------- 5. Composants ---------- */
 .ui-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: var(--ui-space-2);
-  padding: 0 var(--ui-space-4); min-height: var(--ui-control-height);
+  padding: 0 var(--ui-space-3); min-height: var(--ui-control-height);
   border: 1px solid transparent; border-radius: var(--ui-radius-sm);
-  font: inherit; font-size: var(--ui-text-sm); font-weight: 600; line-height: 1.2;
+  font: inherit; font-size: var(--ui-text-sm); font-weight: 600; line-height: 1.2; white-space: nowrap;
   text-decoration: none; cursor: pointer;
   transition: background-color 0.12s, border-color 0.12s, color 0.12s;
 }
@@ -271,12 +343,12 @@ template { display: none !important; }
 .ui-btn--ghost:hover { background: var(--ui-color-surface-2); }
 .ui-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.ui-card { background: var(--ui-color-surface); border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); padding: var(--ui-space-4); }
-.ui-card__title { font-size: var(--ui-text-base); font-weight: 700; margin: 0 0 var(--ui-space-3); }
+.ui-card { background: var(--ui-color-surface); border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); padding: var(--ui-space-3); }
+.ui-card__title { font-size: var(--ui-text-base); font-weight: 600; margin: 0 0 var(--ui-space-2); }
 .ui-card__body > :last-child { margin-bottom: 0; }
 
 .ui-alert {
-  padding: var(--ui-space-3) var(--ui-space-4); border-radius: var(--ui-radius-sm);
+  padding: var(--ui-space-2) var(--ui-space-3); border-radius: var(--ui-radius-sm);
   border-left: 3px solid; margin-bottom: var(--ui-space-3); max-width: var(--ui-measure);
 }
 .ui-alert--info { background: var(--ui-color-info-bg); border-color: var(--ui-color-info); }
@@ -295,52 +367,67 @@ template { display: none !important; }
 .ui-badge--danger { background: var(--ui-color-danger-bg); color: var(--ui-color-danger); border-color: transparent; }
 
 /* Formulaires */
-.ui-field { margin-bottom: var(--ui-space-4); max-width: 36rem; }
+.ui-field { margin-bottom: var(--ui-space-3); max-width: 36rem; }
 .ui-field__label { display: block; font-weight: 600; font-size: var(--ui-text-sm); margin-bottom: var(--ui-space-1); }
 .ui-input {
-  width: 100%; padding: var(--ui-space-1) var(--ui-space-3); min-height: var(--ui-control-height);
+  width: 100%; padding: 0 var(--ui-space-2); min-height: var(--ui-control-height);
   font: inherit; font-variant-numeric: tabular-nums; color: var(--ui-color-text); background: var(--ui-color-surface);
   border: 1px solid var(--ui-color-border-strong); border-radius: var(--ui-radius-sm);
 }
-textarea.ui-input { min-height: 6rem; padding-top: var(--ui-space-2); resize: vertical; }
+textarea.ui-input { min-height: 5rem; padding-top: var(--ui-space-1); padding-bottom: var(--ui-space-1); resize: vertical; }
 .ui-input:focus-visible { border-color: var(--ui-color-active); }
 .ui-field__help { color: var(--ui-color-muted); font-size: var(--ui-text-sm); margin: var(--ui-space-1) 0 0; }
 .ui-field__error { color: var(--ui-color-danger); font-size: var(--ui-text-sm); font-weight: 600; margin: var(--ui-space-1) 0 0; }
 .ui-field--error .ui-input { border-color: var(--ui-color-danger); }
 
-/* Tableaux : lignes serrées, chiffres alignés à droite, en-tête collant.
-   Ligne sélectionnée : <tr aria-selected="true">. */
+/* Tableaux : une ligne par --ui-row-height, données en 13 px, chiffres alignés à droite (.num),
+   en-tête collant. Ligne choisie : <tr aria-selected="true">. Tri : aria-sort sur le <th>.
+   Dans un bloc qui défile : <div class="ui-table-wrap"> (l'en-tête reste visible). */
 .ui-table {
-  width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums;
+  width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--ui-text-sm); font-variant-numeric: tabular-nums;
   background: var(--ui-color-surface); border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius);
 }
-.ui-table th, .ui-table td { padding: var(--ui-space-2) var(--ui-space-3); text-align: left; border-bottom: 1px solid var(--ui-color-border); }
-.ui-table th {
-  position: sticky; top: 0; z-index: 1;
-  font-size: var(--ui-text-sm); color: var(--ui-color-muted); font-weight: 600; background: var(--ui-color-surface-2);
+.ui-table th, .ui-table td {
+  height: var(--ui-row-height); padding: 0 var(--ui-space-2); text-align: left; vertical-align: middle;
+  border-bottom: 1px solid var(--ui-color-border);
 }
+.ui-table th {
+  position: sticky; top: 0; z-index: 1; white-space: nowrap;
+  font-size: var(--ui-text-xs); color: var(--ui-color-text); font-weight: 600; background: var(--ui-color-surface-2);
+  border-bottom-color: var(--ui-color-border-strong);
+}
+.ui-table th small, .ui-table th .ui-unit { font-weight: 400; color: var(--ui-color-muted); }
+.ui-table th[aria-sort="ascending"]::after { content: " ▲"; font-size: 0.8em; }
+.ui-table th[aria-sort="descending"]::after { content: " ▼"; font-size: 0.8em; }
+.ui-table th button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.ui-table tbody th { position: static; background: none; font-size: inherit; border-bottom-color: var(--ui-color-border); }
 .ui-table thead th:first-child { border-top-left-radius: var(--ui-radius); }
 .ui-table thead th:last-child { border-top-right-radius: var(--ui-radius); }
 .ui-table tr:last-child td { border-bottom: 0; }
 .ui-table tbody tr:hover td { background: var(--ui-color-surface-2); }
 .ui-table tr[aria-selected="true"] td { background: var(--ui-color-active-bg); }
 .ui-table tr[aria-selected="true"] td:first-child { box-shadow: inset 3px 0 0 var(--ui-color-active); }
-.ui-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.ui-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Plus serré encore, pour de longues listes */
+.ui-table--dense { font-size: var(--ui-text-xs); }
+.ui-table--dense th, .ui-table--dense td { height: 1.5rem; padding: 0 var(--ui-space-1) 0 var(--ui-space-2); }
+.ui-table-wrap { overflow: auto; max-width: 100%; }
+.ui-table-wrap > .ui-table { border: 0; border-radius: 0; }
 
 /* Données : libellé, valeur, unité. Grille par défaut, liste avec .ui-data--list. */
 .ui-data {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: var(--ui-space-4);
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: var(--ui-space-3);
   margin: 0; font-variant-numeric: tabular-nums;
 }
 .ui-data__item { min-width: 0; }
-.ui-data dt { font-size: var(--ui-text-sm); color: var(--ui-color-muted); }
+.ui-data dt { font-size: var(--ui-text-xs); color: var(--ui-color-muted); }
 .ui-data dd { margin: 0; display: flex; align-items: baseline; gap: 0.25em; }
-.ui-data__value { font-size: var(--ui-text-xl); font-weight: 700; line-height: 1.2; }
-.ui-data__unit { font-size: var(--ui-text-sm); color: var(--ui-color-muted); }
+.ui-data__value { font-size: var(--ui-text-xl); font-weight: 600; line-height: 1.2; }
+.ui-data__unit { font-size: var(--ui-text-xs); color: var(--ui-color-muted); }
 .ui-data--list { display: block; }
 .ui-data--list .ui-data__item {
   display: flex; justify-content: space-between; align-items: baseline; gap: var(--ui-space-4);
-  padding: var(--ui-space-2) 0; border-bottom: 1px solid var(--ui-color-border);
+  padding: var(--ui-space-1) 0; border-bottom: 1px solid var(--ui-color-border);
 }
 .ui-data--list .ui-data__item:last-child { border-bottom: 0; }
 .ui-data--list dt { font-size: var(--ui-text-base); color: var(--ui-color-text); }
@@ -401,14 +488,14 @@ textarea.ui-input { min-height: 6rem; padding-top: var(--ui-space-2); resize: ve
 .ui-wind__arrow .ui-wind__head { fill: currentColor; }
 
 /* État vide : silhouette de planeur en discret au-dessus du titre */
-.ui-empty { padding: var(--ui-space-8) var(--ui-space-6); border: 1px dashed var(--ui-color-border-strong); border-radius: var(--ui-radius); }
+.ui-empty { padding: var(--ui-space-6) var(--ui-space-4); border: 1px dashed var(--ui-color-border-strong); border-radius: var(--ui-radius); }
 .ui-empty::before {
   content: ""; display: block; width: 2.5rem; height: 2.5rem; margin-bottom: var(--ui-space-3);
   background: var(--ui-color-border-strong);
   -webkit-mask: url("mark.svg") center / contain no-repeat;
   mask: url("mark.svg") center / contain no-repeat;
 }
-.ui-empty__title { font-weight: 700; font-size: var(--ui-text-base); margin-bottom: var(--ui-space-1); }
+.ui-empty__title { font-weight: 600; font-size: var(--ui-text-base); margin-bottom: var(--ui-space-1); }
 .ui-empty__text { color: var(--ui-color-muted); }
 
 /* ---------- 6. Composants d'application ----------
@@ -417,22 +504,22 @@ textarea.ui-input { min-height: 6rem; padding-top: var(--ui-space-2); resize: ve
    ce qui marche avec n'importe quel JavaScript comme avec des pages sans script. */
 
 /* Boutons : petite taille et bouton icône */
-.ui-btn--sm { min-height: 2rem; padding: 0 var(--ui-space-3); font-size: var(--ui-text-xs); }
+.ui-btn--sm { min-height: 1.5rem; padding: 0 var(--ui-space-2); font-size: var(--ui-text-xs); }
 .ui-btn--icon { width: var(--ui-control-height); padding: 0; flex-shrink: 0; }
-.ui-btn--icon.ui-btn--sm { width: 2rem; }
+.ui-btn--icon.ui-btn--sm { width: 1.5rem; }
 .ui-btn svg { width: 1.1em; height: 1.1em; fill: currentColor; flex-shrink: 0; }
 
 /* Onglets : <nav class="ui-tabs" role="tablist"> avec des boutons role="tab" aria-selected,
-   ou des liens aria-current="page". Onglet choisi souligné en cyan. */
+   ou des liens aria-current="page". Onglet choisi souligné à la couleur de l'appli. */
 .ui-tabs { display: flex; align-items: stretch; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--ui-color-border); }
 .ui-tabs > button, .ui-tabs > a {
   display: flex; align-items: center; gap: var(--ui-space-2); white-space: nowrap;
   min-height: var(--ui-control-height); padding: 0 var(--ui-space-3);
-  font: inherit; font-size: var(--ui-text-sm); font-weight: 600; text-decoration: none; cursor: pointer;
+  font: inherit; font-size: var(--ui-text-sm); font-weight: 500; text-decoration: none; cursor: pointer;
   color: var(--ui-color-muted); background: none; border: 0; box-shadow: inset 0 -2px 0 transparent;
 }
 .ui-tabs > :hover { color: var(--ui-color-text); box-shadow: inset 0 -2px 0 var(--ui-color-border-strong); }
-.ui-tabs > [aria-selected="true"], .ui-tabs > [aria-current="page"] { color: var(--ui-color-text); box-shadow: inset 0 -2px 0 var(--ui-color-active); }
+.ui-tabs > [aria-selected="true"], .ui-tabs > [aria-current="page"] { color: var(--ui-color-text); font-weight: 600; box-shadow: inset 0 -2px 0 var(--ui-color-active); }
 .ui-tabs > :focus-visible { border-radius: 0; box-shadow: inset 0 0 0 2px var(--ui-color-active); }
 /* Dans l'en-tête : pas de trait sous la barre, les onglets touchent le bas de l'en-tête */
 .ui-header .ui-tabs { border-bottom: 0; }
@@ -456,7 +543,7 @@ textarea.ui-input { min-height: 6rem; padding-top: var(--ui-space-2); resize: ve
 .ui-segmented > :focus-visible, .ui-segmented > label:has(input:focus-visible) { box-shadow: var(--ui-focus); z-index: 1; }
 .ui-segmented input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .ui-segmented small { font-size: var(--ui-text-xs); font-weight: 400; color: var(--ui-color-muted); }
-.ui-segmented--sm > button, .ui-segmented--sm > label { min-height: 2rem; padding: 0 var(--ui-space-2); font-size: var(--ui-text-xs); }
+.ui-segmented--sm > button, .ui-segmented--sm > label { min-height: 1.5rem; padding: 0 var(--ui-space-2); font-size: var(--ui-text-xs); }
 .ui-segmented--spaced { border: 0; gap: var(--ui-space-1); background: none; }
 .ui-segmented--spaced > button, .ui-segmented--spaced > label, .ui-segmented--spaced > :nth-last-child(1 of :not(template)) {
   border: 1px solid var(--ui-color-border-strong); border-radius: var(--ui-radius-sm); background: var(--ui-color-surface);
@@ -499,7 +586,7 @@ textarea.ui-input { min-height: 6rem; padding-top: var(--ui-space-2); resize: ve
 .ui-menu__item small { color: var(--ui-color-muted); }
 .ui-menu__sep { height: 1px; margin: var(--ui-space-2) 0; background: var(--ui-color-border); border: 0; }
 
-/* Curseur : <input type="range" class="ui-range">, curseur cyan (valeur choisie).
+/* Curseur : <input type="range" class="ui-range">, curseur à la couleur de l'appli (valeur choisie).
    Graduations : .ui-range__ticks sous le curseur, étiquette courante en aria-current. */
 .ui-range {
   width: 100%; height: 1.125rem; margin: 0; background: none; cursor: pointer;
@@ -552,7 +639,7 @@ textarea.ui-input { min-height: 6rem; padding-top: var(--ui-space-2); resize: ve
 /* Barre de réglages, sous l'en-tête ou au-dessus d'une carte */
 .ui-toolbar {
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-2) var(--ui-space-4);
-  padding: var(--ui-space-2) var(--ui-space-6); font-size: var(--ui-text-sm);
+  padding: var(--ui-space-1) var(--ui-space-3); font-size: var(--ui-text-sm);
   background: var(--ui-color-surface-2); border-bottom: 1px solid var(--ui-color-border);
 }
 .ui-toolbar__group { display: inline-flex; align-items: center; gap: var(--ui-space-2); }
@@ -598,14 +685,99 @@ textarea.ui-input { min-height: 6rem; padding-top: var(--ui-space-2); resize: ve
   color: var(--ui-color-text); background: var(--ui-color-surface);
   border: 1px solid var(--ui-color-border-strong); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow-overlay);
 }
-.ui-dialog::backdrop { background: rgb(8 18 36 / 0.55); }
+.ui-dialog::backdrop { background: rgb(10 14 18 / 0.55); }
 .ui-dialog__head {
   display: flex; align-items: center; gap: var(--ui-space-3);
   padding: var(--ui-space-2) var(--ui-space-2) var(--ui-space-2) var(--ui-space-4); border-bottom: 1px solid var(--ui-color-border);
 }
 .ui-dialog__title { margin: 0; font-size: var(--ui-text-base); }
 .ui-dialog__head > :last-child { margin-left: auto; }
-.ui-dialog__body { padding: var(--ui-space-4); overflow: auto; }
+.ui-dialog__body { padding: var(--ui-space-3); overflow: auto; }
+
+/* ---------- 7. Composants de données (1.0) ---------- */
+
+/* Panneau : titre et commandes sur une ligne, puis le contenu. Remplace la carte dans les écrans d'appli.
+   <section class="ui-panel"><div class="ui-panel__head"><h2 class="ui-panel__title">…</h2>
+   <span class="ui-panel__meta">…</span><div class="ui-panel__actions">…</div></div>
+   <div class="ui-panel__body">…</div></section> ; --flush pour un tableau bord à bord. */
+.ui-panel { background: var(--ui-color-surface); border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius); min-width: 0; }
+.ui-panel__head {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-1) var(--ui-space-2);
+  min-height: calc(var(--ui-control-height) + 2 * var(--ui-space-1)); padding: var(--ui-space-1) var(--ui-space-2) var(--ui-space-1) var(--ui-space-3);
+  border-bottom: 1px solid var(--ui-color-border);
+}
+.ui-panel__title { margin: 0; font-size: var(--ui-text-base); font-weight: 600; line-height: 1.3; }
+* + .ui-panel__title { margin-top: 0; }
+.ui-panel__meta { font-size: var(--ui-text-xs); color: var(--ui-color-muted); }
+.ui-panel__actions { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-1); }
+.ui-panel__body { padding: var(--ui-space-3); }
+.ui-panel__body > :last-child { margin-bottom: 0; }
+.ui-panel__body--flush { padding: 0; }
+.ui-panel__body--flush > .ui-table, .ui-panel__body--flush > .ui-table-wrap > .ui-table { border: 0; border-radius: 0; }
+.ui-panel + .ui-panel { margin-top: var(--ui-space-3); }
+
+/* Barre de filtres : sur une ligne au-dessus d'un tableau ou d'une carte.
+   Libellés en .ui-filterbar__label, champs .ui-input, filtres actifs en .ui-chip. */
+.ui-filterbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-1) var(--ui-space-3);
+  padding: var(--ui-space-1) var(--ui-space-3); font-size: var(--ui-text-xs);
+  background: var(--ui-color-surface-2); border-bottom: 1px solid var(--ui-color-border);
+}
+.ui-filterbar label { display: inline-flex; align-items: center; gap: var(--ui-space-1); }
+.ui-filterbar__label { color: var(--ui-color-muted); }
+.ui-filterbar .ui-input { width: auto; min-height: 1.5rem; font-size: var(--ui-text-xs); }
+.ui-filterbar__end { margin-left: auto; display: inline-flex; align-items: center; gap: var(--ui-space-2); color: var(--ui-color-muted); }
+
+/* Filtre actif, retirable : <span class="ui-chip">Durée &gt; 1 h <button class="ui-chip__remove" aria-label="Retirer le filtre Durée">×</button></span> */
+.ui-chip {
+  display: inline-flex; align-items: center; gap: var(--ui-space-1); min-height: 1.5rem; padding: 0 var(--ui-space-1) 0 var(--ui-space-2);
+  font-size: var(--ui-text-xs); color: var(--ui-color-text); white-space: nowrap;
+  background: var(--ui-color-active-bg); border: 1px solid var(--ui-color-active); border-radius: var(--ui-radius-sm);
+}
+.ui-chip__remove {
+  display: inline-flex; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; padding: 0;
+  font: inherit; font-size: var(--ui-text-sm); line-height: 1; color: var(--ui-color-text); background: none; border: 0; cursor: pointer;
+}
+.ui-chip__remove:hover { background: var(--ui-color-surface); }
+
+/* Lectures d'instrument : libellé, valeur, unité, note. <dl class="ui-readouts"> de .ui-readout. */
+.ui-readouts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); margin: 0;
+  background: var(--ui-color-surface); border: 1px solid var(--ui-color-border); border-radius: var(--ui-radius);
+  font-variant-numeric: tabular-nums;
+}
+.ui-readout { min-width: 0; padding: var(--ui-space-2) var(--ui-space-3); box-shadow: -1px 0 0 var(--ui-color-border); }
+.ui-readout__label { font-size: var(--ui-text-xs); color: var(--ui-color-muted); }
+.ui-readout__value { margin: 0; font-size: var(--ui-text-2xl); font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.ui-readout__unit { margin-left: 0.2em; font-size: var(--ui-text-xs); font-weight: 400; color: var(--ui-color-muted); }
+.ui-readout__note { margin: 0; font-size: var(--ui-text-xs); color: var(--ui-color-muted); }
+.ui-readout__note--success { color: var(--ui-color-success); }
+.ui-readout__note--warning { color: var(--ui-color-warning); }
+.ui-readout__note--danger { color: var(--ui-color-danger); }
+
+/* Barre d'état : fraîcheur des données, sources, version. Une case par information.
+   <footer class="ui-statusbar"><span>…</span><span class="ui-statusbar__end">…</span></footer> */
+.ui-statusbar {
+  display: flex; flex-wrap: wrap; font-size: var(--ui-text-xs); color: var(--ui-color-muted);
+  background: var(--ui-color-surface-2); border-top: 1px solid var(--ui-color-border);
+}
+.ui-statusbar > * { padding: 2px var(--ui-space-3); border-right: 1px solid var(--ui-color-border); white-space: nowrap; }
+.ui-statusbar > .ui-statusbar__end { margin-left: auto; border-right: 0; border-left: 1px solid var(--ui-color-border); }
+.ui-statusbar__item--success::before, .ui-statusbar__item--warning::before, .ui-statusbar__item--danger::before {
+  content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; margin-right: var(--ui-space-1); border-radius: 50%; vertical-align: 0.05em;
+}
+.ui-statusbar__item--success::before { background: var(--ui-color-success); }
+.ui-statusbar__item--warning::before { background: var(--ui-color-warning); }
+.ui-statusbar__item--danger::before { background: var(--ui-color-danger); }
+
+/* Étiquette de zone dans l'en-tête : « Gestion » en administration */
+.ui-zone-label {
+  align-self: center; padding: 1px var(--ui-space-2); font-size: var(--ui-text-xs); font-weight: 600;
+  color: var(--ui-color-accent-text); background: var(--ui-color-app); border-radius: var(--ui-radius-sm);
+}
+
+/* Pastille de catégorie (série, type d'aéronef) : <span class="ui-dot" style="--dot: var(--ui-data-1)"></span> */
+.ui-dot { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--dot, var(--ui-color-border-strong)); flex-shrink: 0; }
 
 /* Mise en page plein écran (carte, tableau de bord) : <body class="ui-body ui-body--app">,
    avec le bloc body_class de ui/base.html. Le contenu remplit la fenêtre, sans pied de page. */
@@ -641,7 +813,7 @@ textarea.ui-input { min-height: 6rem; padding-top: var(--ui-space-2); resize: ve
   .ui-header__inner { gap: var(--ui-space-3); }
   .ui-brand__version { margin-left: calc(var(--ui-space-1) - var(--ui-space-3)); }
   .ui-banner { padding: var(--ui-space-1) var(--ui-space-3); font-size: var(--ui-text-xs); }
-  .ui-toolbar { padding: var(--ui-space-2) var(--ui-space-4); }
+  .ui-toolbar { padding: var(--ui-space-1) var(--ui-space-2); }
 }
 
 @media (prefers-reduced-motion: reduce) {
