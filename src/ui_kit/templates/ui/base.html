@@ -1,5 +1,8 @@
+{%- set ui_lang = ui_language(request if request is defined else None) -%}
+{%- set ui_txt = ui.texts[ui_lang] -%}
+{%- import "ui/macros.html" as ui_kit_c -%}
 <!doctype html>
-<html lang="fr"{% if ui.app_color %} data-app="{{ ui.app_color }}"{% endif %}{% if ui.density %} data-density="{{ ui.density }}"{% endif %}>
+<html lang="{{ ui_lang }}"{% if ui.app_color %} data-app="{{ ui.app_color }}"{% endif %}{% if ui.density %} data-density="{{ ui.density }}"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,7 +13,7 @@
   {% block head %}{% endblock %}
 </head>
 <body class="ui-body{% block body_class %}{% endblock %}">
-  <a class="ui-skip" href="#contenu">Aller au contenu</a>
+  <a class="ui-skip" href="#contenu">{{ ui_txt.skip }}</a>
 
   {#- Bandeau au-dessus de l'en-tête (application en test, maintenance…) : macro « banner ». -#}
   {% block banner %}{% endblock %}
@@ -23,15 +26,17 @@
       </a>
       {#- Juste après le nom de l'appli, hors du lien : version (macro « version »). -#}
       {% block brand_end %}{% endblock %}
-      <nav class="ui-nav" id="ui-nav" aria-label="Navigation principale">
+      <nav class="ui-nav" id="ui-nav" aria-label="{{ ui_txt.nav }}">
         {% block nav %}
           {% for item in ui.nav %}
             <a href="{{ item.href }}"{% if request is defined and request.url.path == item.href %} aria-current="page"{% endif %}>{{ item.label }}</a>
           {% endfor %}
         {% endblock %}
       </nav>
-      <button type="button" class="ui-btn ui-btn--secondary ui-btn--sm ui-nav-toggle" aria-expanded="false" aria-controls="ui-nav" hidden>Menu</button>
+      <button type="button" class="ui-btn ui-btn--secondary ui-btn--sm ui-nav-toggle" aria-expanded="false" aria-controls="ui-nav" hidden>{{ ui_txt.menu }}</button>
       {% block header_end %}{% endblock %}
+      {#- Menu Réglages (taille du texte, thème, langue), présent par défaut ; vider le bloc pour le retirer. -#}
+      {% block settings %}{{ ui_kit_c.settings_menu(ui_txt, ui.languages, ui_lang) }}{% endblock %}
     </div>
   </header>
 

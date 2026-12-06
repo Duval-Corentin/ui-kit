@@ -579,6 +579,19 @@ textarea.ui-input { min-height: 5rem; padding-top: var(--ui-space-1); padding-bo
   border: 1px solid var(--ui-color-border-strong); border-radius: var(--ui-radius); box-shadow: var(--ui-shadow-overlay);
 }
 .ui-menu__panel--start { right: auto; left: 0; }
+
+/* Menu Réglages de l'en-tête (macro settings_menu, bloc « settings » du gabarit de base) */
+.ui-settings { align-self: center; }
+.ui-settings__button { padding: 0 var(--ui-space-2); }
+.ui-settings__button::after { display: none; }
+.ui-settings__icon { display: block; width: 1.125rem; height: 1.125rem; fill: currentColor; }
+.ui-settings__panel { display: grid; gap: var(--ui-space-1); min-width: 16rem; }
+.ui-settings__label { margin: var(--ui-space-1) 0 0; font-size: var(--ui-text-xs); color: var(--ui-color-muted); }
+.ui-settings__label:first-child { margin-top: 0; }
+
+/* Taille du texte choisie dans les Réglages : toute la charte est en rem, elle suit la taille de la racine */
+:root[data-text-size="large"] { font-size: 112.5%; }
+:root[data-text-size="xlarge"] { font-size: 125%; }
 .ui-menu__item {
   display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: var(--ui-space-3);
   padding: var(--ui-space-2) var(--ui-space-3); border: 0; border-radius: var(--ui-radius-sm);
@@ -817,6 +830,7 @@ textarea.ui-input { min-height: 5rem; padding-top: var(--ui-space-1); padding-bo
   .ui-header__inner { flex-wrap: wrap; row-gap: 0; padding-top: var(--ui-space-1); padding-bottom: var(--ui-space-1); }
   .ui-nav-toggle:not([hidden]) { display: inline-flex; order: 3; margin-left: auto; align-self: center; }
   .ui-header__end { order: 4; }
+  .ui-settings { order: 5; } /* Réglages à droite, après le bouton Menu */
   .ui-nav {
     order: 10; flex: 1 0 100%; margin-left: 0; margin-top: var(--ui-space-1);
     flex-direction: column; align-items: stretch; overflow: visible;

@@ -298,3 +298,48 @@ def test_mobile_nav_toggle_and_layout_helpers(client: TestClient) -> None:
     assert "repeat(auto-fit, minmax(17rem, 1fr))" in css
     js = client.get("/_ui/ui-kit.js").text
     assert "uiCollapsible" in js and "ui-nav-toggle" in js
+
+
+def test_settings_menu_is_in_every_page(client: TestClient) -> None:
+    html = client.get("/").text
+    assert 'class="ui-menu ui-settings"' in html and 'aria-label="Réglages"' in html
+    assert 'data-ui-text-size="large"' in html and 'data-ui-theme="dark"' in html
+    assert "data-ui-lang" not in html  # une seule langue : pas de choix de langue
+
+
+def test_settings_menu_offers_languages_and_follows_the_cookie(tmp_path: Path) -> None:
+    (tmp_path / "page.html").write_text('{% extends "ui/base.html" %}', encoding="utf-8")
+
+    async def page(request: Request):
+        return templates.TemplateResponse(request, "page.html")
+
+    app = Starlette(routes=[Route("/", page)])
+    templates = setup(app, tmp_path, app_name="Démo", demo=False, languages=("fr", "en"))
+    client = TestClient(app)
+    html = client.get("/").text
+    assert '<html lang="fr"' in html and 'data-ui-lang="en"' in html and "Taille du texte" in html
+    client.cookies.set("lang", "en")
+    html = client.get("/").text
+    assert '<html lang="en"' in html and "Text size" in html and "Skip to content" in html
+    assert 'data-ui-lang="en" lang="en" aria-pressed="true"' in html
+    client.cookies.set("lang", "de")  # langue non proposée : la première
+    assert '<html lang="fr"' in client.get("/").text
+
+
+def test_settings_block_can_be_emptied(tmp_path: Path) -> None:
+    html = _render(tmp_path, '{% extends "ui/base.html" %}{% block settings %}{% endblock %}')
+    assert "ui-settings" not in html
+
+
+def test_unknown_language_is_refused(tmp_path: Path) -> None:
+    with pytest.raises(ValueError):
+        setup(Starlette(), tmp_path, app_name="Démo", demo=False, languages=("fr", "de"))
+    with pytest.raises(ValueError):
+        setup(Starlette(), tmp_path, app_name="Démo", demo=False, languages=())
+
+
+def test_text_sizes_are_defined(client: TestClient) -> None:
+    css = client.get("/_ui/ui-kit.css").text
+    js = client.get("/_ui/ui-kit.js").text
+    assert ':root[data-text-size="large"]' in css and ':root[data-text-size="xlarge"]' in css
+    assert '"text_size"' in js and "uiLang" in js

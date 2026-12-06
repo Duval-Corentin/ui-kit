@@ -242,3 +242,30 @@
     {%- if end %}<span class="ui-statusbar__end">{{ end }}</span>{% endif %}
   </footer>
 {%- endmacro %}
+
+
+{# Menu Réglages de l'en-tête (gabarit de base, bloc « settings ») : taille du texte, thème et, si l'appli en
+   propose plusieurs, langue. Boutons [data-ui-text-size], [data-ui-theme] et [data-ui-lang] gérés par ui-kit.js
+   (localStorage « text_size » et « theme », cookie « lang » puis rechargement de la page).
+   txt : textes de la charte dans la langue de la page (ui.texts[…]) ; languages : [(code, nom)]. #}
+{% macro settings_menu(txt, languages, current) -%}
+  <details class="ui-menu ui-settings">
+    <summary class="ui-menu__button ui-settings__button" aria-label="{{ txt.settings }}" title="{{ txt.settings }}"><svg class="ui-settings__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.3 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></summary>
+    <div class="ui-menu__panel ui-settings__panel">
+      <p class="ui-settings__label" id="ui-reglage-taille">{{ txt.text_size }}</p>
+      <div class="ui-segmented ui-segmented--sm" role="group" aria-labelledby="ui-reglage-taille">
+        {%- for code, label in txt.sizes %}<button type="button" data-ui-text-size="{{ code }}" aria-pressed="{{ 'true' if code == 'normal' else 'false' }}">{{ label }}</button>{% endfor -%}
+      </div>
+      <p class="ui-settings__label" id="ui-reglage-theme">{{ txt.theme }}</p>
+      <div class="ui-segmented ui-segmented--sm" role="group" aria-labelledby="ui-reglage-theme">
+        {%- for code, label in txt.themes %}<button type="button" data-ui-theme="{{ code }}" aria-pressed="{{ 'true' if code == 'auto' else 'false' }}">{{ label }}</button>{% endfor -%}
+      </div>
+      {%- if languages|length > 1 %}
+      <p class="ui-settings__label" id="ui-reglage-langue">{{ txt.language }}</p>
+      <div class="ui-segmented ui-segmented--sm" role="group" aria-labelledby="ui-reglage-langue">
+        {%- for code, label in languages %}<button type="button" data-ui-lang="{{ code }}" lang="{{ code }}" aria-pressed="{{ 'true' if code == current else 'false' }}">{{ label }}</button>{% endfor -%}
+      </div>
+      {%- endif %}
+    </div>
+  </details>
+{%- endmacro %}

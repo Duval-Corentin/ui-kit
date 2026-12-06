@@ -1,6 +1,16 @@
 # Journal des versions
 
 ## Non publié
+
+## v1.1.0
+Menu **Réglages** dans l'en-tête de chaque page, par défaut (version mineure : rien à changer dans les applis pour l'avoir).
+
+- Icône d'engrenage à droite de l'en-tête (nouveau bloc `settings` de `ui/base.html`, macro `settings_menu`) : **taille du texte** (Normale, Grande 112,5 %, Très grande 125 %), **thème** (Auto, Clair, Sombre) et, si l'appli en propose plusieurs, **langue**.
+- Taille du texte : `<html data-text-size="large" | "xlarge">`, appliquée avant l'affichage par `ui-kit.js`, gardée dans `localStorage` (« text_size »). Toute la charte est en `rem` et suit ; une taille en `px` dans une appli ne suit pas.
+- Langue : `setup(languages=("fr", "en"))` (par défaut `("fr",)` : pas de choix). Le choix pose le cookie `lang` (un an) et recharge la page ; `<html lang>` et les textes de la charte (lien d'évitement, menu) suivent. `ui_kit.current_language(request, languages)` donne la langue à l'appli pour ses propres textes ; dans les gabarits, `ui_language(request)`.
+- Pour retirer le menu d'une page : `{% block settings %}{% endblock %}`.
+
+Aussi dans cette version (ui-kit#7) :
 - Navigation mobile (`.ui-nav-toggle` + `ui-kit.js`) : sur petit écran (`<= 48rem`), un bouton « Menu » déplie la navigation verticalement au lieu de tronquer les liens en défilement horizontal ; sans script, la navigation reste visible sur sa propre ligne.
 - Grille de cartes (`.ui-grid`) : `auto-fit` à la place de `auto-fill` pour éviter une colonne vide sur 3 cartes ; `.ui-card` aligne automatiquement le bouton final en bas.
 - Mise en page bornée : `.ui-body--narrow` limite `.ui-container` à `72rem` pour les applis de contenu ; nouvelle variante `.ui-progress--full` ; bandeau compact sur mobile.
