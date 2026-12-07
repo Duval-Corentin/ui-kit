@@ -2,6 +2,13 @@
 
 ## Non publié
 
+## v1.3.0
+**Texte plus grand sur les grands écrans** (version mineure : rien à changer dans les applis).
+
+- La taille de la racine, donc de toute la charte (texte, espacements, contrôles, en `rem`), suit la largeur de la fenêtre : 100 % jusqu'à 1 600 px, puis elle grandit régulièrement (≈ 107 % à 1 920 px, 121 % à 2 560 px) jusqu'à 150 % à 3 840 px et plus. Rien ne change sur téléphone, tablette ni portable.
+- La taille choisie dans les Réglages s'y multiplie : `<html data-text-size>` pose désormais `--ui-text-scale` (1,125 ou 1,25) au lieu d'une taille fixe, et « Grande » agrandit aussi sur grand écran.
+- Une taille en `px` dans une appli (canvas, SVG, cartes) ne suit pas.
+
 ## v1.2.0
 **Utilisateur connecté** à droite de l'en-tête, avec un lien pour se déconnecter (version mineure : rien ne change pour une appli qui ne s'en sert pas).
 

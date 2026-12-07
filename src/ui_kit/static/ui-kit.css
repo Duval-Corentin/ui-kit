@@ -226,7 +226,13 @@
 /* ---------- 2. Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+/* Taille de la racine, donc de toute la charte (en rem) : 100 % jusqu'à 1 600 px de large, puis elle grandit
+   avec la largeur de l'écran (≈ 107 % à 1 920 px, 121 % à 2 560 px) jusqu'à 150 % (3 840 px et plus).
+   Multipliée par le choix des Réglages (--ui-text-scale). */
+html {
+  -webkit-text-size-adjust: 100%;
+  font-size: calc(clamp(100%, 65% + 0.35vw, 150%) * var(--ui-text-scale, 1));
+}
 
 body.ui-body {
   margin: 0;
@@ -599,9 +605,9 @@ textarea.ui-input { min-height: 5rem; padding-top: var(--ui-space-1); padding-bo
 .ui-user__panel { min-width: 14rem; }
 .ui-user__who { margin: 0; padding: var(--ui-space-1) var(--ui-space-3); font-size: var(--ui-text-sm); overflow-wrap: anywhere; }
 
-/* Taille du texte choisie dans les Réglages : toute la charte est en rem, elle suit la taille de la racine */
-:root[data-text-size="large"] { font-size: 112.5%; }
-:root[data-text-size="xlarge"] { font-size: 125%; }
+/* Taille du texte choisie dans les Réglages : elle multiplie la taille de la racine (voir html, section 2) */
+:root[data-text-size="large"] { --ui-text-scale: 1.125; }
+:root[data-text-size="xlarge"] { --ui-text-scale: 1.25; }
 .ui-menu__item {
   display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: var(--ui-space-3);
   padding: var(--ui-space-2) var(--ui-space-3); border: 0; border-radius: var(--ui-radius-sm);
