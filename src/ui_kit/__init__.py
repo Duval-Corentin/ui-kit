@@ -10,6 +10,8 @@ Utilisation dans une appli FastAPI (ou Starlette) :
         app_name="Budget",
         nav=[NavItem("Accueil", "/"), NavItem("Comptes", "/comptes")],
         app_color="journal",
+        current_user=auth.current_user,  # facultatif : nom et déconnexion dans l'en-tête
+        logout_url="https://auth.planeur.tech/logout",
     )
 
 Les gabarits de l'appli étendent ensuite ``ui/base.html`` et importent les
@@ -18,8 +20,10 @@ composants de ``ui/macros.html``.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Protocol
 
 from jinja2 import ChoiceLoader, Environment, FileSystemLoader, select_autoescape
 from starlette.applications import Starlette
@@ -27,7 +31,7 @@ from starlette.requests import Request
 from starlette.staticfiles import StaticFiles
 from starlette.templating import Jinja2Templates
 
-__version__ = "1.1.1"
+__version__ = "1.2.0"
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = PACKAGE_DIR / "static"
@@ -55,6 +59,8 @@ TEXTS = {
         "theme": "Thème",
         "themes": (("auto", "Auto"), ("light", "Clair"), ("dark", "Sombre")),
         "language": "Langue",
+        "signed_in_as": "Connecté en tant que",
+        "logout": "Se déconnecter",
     },
     "en": {
         "skip": "Skip to content",
@@ -66,6 +72,8 @@ TEXTS = {
         "theme": "Theme",
         "themes": (("auto", "Auto"), ("light", "Light"), ("dark", "Dark")),
         "language": "Language",
+        "signed_in_as": "Signed in as",
+        "logout": "Sign out",
     },
 }
 
@@ -77,6 +85,7 @@ __all__ = [
     "LANGUAGE_COOKIE",
     "STATIC_URL",
     "NavItem",
+    "UiUser",
     "__version__",
     "current_language",
     "setup",
@@ -89,6 +98,13 @@ class NavItem:
 
     label: str
     href: str
+
+
+class UiUser(Protocol):
+    """Utilisateur connecté tel que l'en-tête l'affiche : ``display_name`` (sinon ``username``)."""
+
+    username: str
+    display_name: str
 
 
 def current_language(request: Request | None, languages: tuple[str, ...] = ("fr",)) -> str:
@@ -108,6 +124,8 @@ def setup(
     app_color: str | None = None,
     density: str | None = None,
     languages: tuple[str, ...] = ("fr",),
+    current_user: Callable[[Request], UiUser | None] | None = None,
+    logout_url: str | None = None,
 ) -> Jinja2Templates:
     """Branche la charte sur l'appli et renvoie le moteur de gabarits.
 
@@ -119,6 +137,9 @@ def setup(
       ``DENSITIES`` (sinon compacte) ;
     - ``languages`` : langues de l'interface de l'appli, la première par défaut ; le menu Réglages
       (en-tête, bloc ``settings``) ne propose de changer de langue que s'il y en a plusieurs ;
+    - ``current_user`` : fonction qui donne l'utilisateur connecté d'une requête, ou None (visiteur
+      anonyme, appli ou page publique) ; s'il y en a un, l'en-tête montre son nom à droite (bloc
+      ``user``), avec ``logout_url`` pour se déconnecter. Sans ``current_user``, rien n'est montré ;
     - si ``demo``, ajoute la page ``/_charte`` qui montre tous les composants,
       et ``/_charte/plein-ecran`` pour la mise en page plein écran.
     """
@@ -150,8 +171,16 @@ def setup(
         "density": density,
         "languages": [(code, LANGUAGES[code]) for code in languages],
         "texts": TEXTS,
+        "logout_url": logout_url,
     }
     env.globals["ui_language"] = lambda request=None: current_language(request, tuple(languages))
+
+    def ui_user(request: Request | None = None) -> UiUser | None:
+        if current_user is None or request is None:
+            return None
+        return current_user(request)
+
+    env.globals["ui_user"] = ui_user
     templates = Jinja2Templates(env=env)
 
     if demo:

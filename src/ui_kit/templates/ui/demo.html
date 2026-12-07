@@ -7,6 +7,9 @@
 
 {% block brand_end %}{{ ui_c.version(ui.version, "Version de ui-kit (exemple du bloc brand_end)") }}{% endblock %}
 
+{#- Utilisateur connecté (bloc user) : le vrai s'il est connu, sinon un exemple pour voir le rendu. -#}
+{% block user %}{{ ui_c.user_menu(ui.texts[ui_language(request)], ui_user(request) or {"display_name": "Léa Martin", "username": "lea"}, ui.logout_url or "#") }}{% endblock %}
+
 {% block content %}
 <h1>Charte graphique <span class="ui-badge">v{{ ui.version }}</span></h1>
 <p class="ui-muted">Tous les composants de ui-kit, tels qu'ils s'affichent dans cette appli. La couleur de l'appli marque ses actions et ce qui est choisi : page courante, ligne sélectionnée, focus clavier. Ailleurs, la couleur porte un état ou une valeur mesurée.</p>

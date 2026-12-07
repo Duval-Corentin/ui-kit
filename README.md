@@ -23,6 +23,8 @@ templates = setup(
     app_name="Budget",
     nav=[NavItem("Accueil", "/"), NavItem("Comptes", "/comptes")],
     app_color="journal",  # meteo, journal, connaissances ; olive, bordeaux, prune pour de futures applis
+    current_user=auth.current_user,  # appli avec gestion des accès : nom et déconnexion dans l'en-tête
+    logout_url="https://auth.planeur.tech/logout",
 )
 ```
 
@@ -41,8 +43,8 @@ La page **`/_charte`** de chaque appli montre tous les composants. Elle sert à 
 ## Contenu
 
 - `static/ui-kit.css` : jetons de design (couleurs, typographie, espacements, avec thème sombre automatique) et composants `ui-*`.
-- `templates/ui/base.html` : structure de page (en-tête, navigation, contenu, pied de page). Blocs : `title`, `head`, `body_class`, `banner`, `nav`, `brand_end`, `header_end`, `flash`, `content`, `footer`, `scripts`.
-- `templates/ui/macros.html` : `button`, `card`, `alert`, `field`, `badge`, `data`, `gauge`, `wind`, `empty`, `banner`, `version`, `panel`, `readouts`, `chip`, `statusbar`, et pour les applications riches `tabs`, `segmented`, `menu`, `slider`, `legend`, `progress`, `theme_switch`.
+- `templates/ui/base.html` : structure de page (en-tête, navigation, contenu, pied de page). Blocs : `title`, `head`, `body_class`, `banner`, `nav`, `brand_end`, `header_end`, `settings`, `user`, `flash`, `content`, `footer`, `scripts`.
+- `templates/ui/macros.html` : `button`, `card`, `alert`, `field`, `badge`, `data`, `gauge`, `wind`, `empty`, `banner`, `version`, `panel`, `readouts`, `chip`, `statusbar`, `settings_menu`, `user_menu`, et pour les applications riches `tabs`, `segmented`, `menu`, `slider`, `legend`, `progress`, `theme_switch`.
 - `static/ui-kit.js` : choix du thème et fermeture des menus, sans dépendance (chargé par `ui/base.html`).
 - `static/fonts/` : police IBM Plex Sans (licence OFL).
 
@@ -59,6 +61,7 @@ La page **`/_charte`** de chaque appli montre tous les composants. Elle sert à 
 - Application en test : `{% block banner %}{{ ui_c.banner("⚠ Application en test.", "Ne vous fiez pas à ces données.") }}{% endblock %}` (jaune de signalisation, le même dans les deux thèmes) ; `kind="info"` pour une annonce, `sticky=True` pour qu'il reste en haut. Version à côté du nom : `{% block brand_end %}{{ ui_c.version("1.2.0", title="Commit abc1234") }}{% endblock %}`. Une page sans gabarit (SPA) utilise directement les classes `ui-banner ui-banner--test` et `ui-brand__version`.
 - Thème : celui du système par défaut ; `<html data-theme="dark">` ou `"light"` pour l'imposer. La macro `theme_switch()` affiche le choix Auto / Clair / Sombre.
 - **Menu Réglages** dans l'en-tête de chaque page (bloc `settings`) : taille du texte (`<html data-text-size>`), thème, et langue si l'appli en déclare plusieurs (`setup(languages=("fr", "en"))`, cookie `lang`, `ui_kit.current_language(request, languages)` côté appli). Vider le bloc pour le retirer.
+- **Utilisateur connecté**, tout à droite de l'en-tête (bloc `user`) : `setup(current_user=…, logout_url=…)`. Nom affiché (sinon pseudo) et menu avec « Se déconnecter » ; rien pour un visiteur anonyme ni sans `current_user` (appli publique). Une page sans gabarit utilise les classes `ui-menu ui-user`, `ui-user__button`, `ui-user__icon`, `ui-user__name`, `ui-user__who` (voir la macro `user_menu`).
 - Application plein écran (carte, tableau de bord) : `{% block body_class %} ui-body--app{% endblock %}`, puis `ui-toolbar`, `ui-split` (`ui-fill` + `ui-pane`) et `ui-overlay--bottom-left` pour une légende sur la carte. Exemple complet sur `/_charte/plein-ecran`.
 - Composants pilotés en JavaScript : l'état se donne par les attributs ARIA (`aria-selected` pour un onglet, `aria-pressed` pour un choix, `aria-expanded` pour un menu, `aria-current` pour une graduation), jamais par une classe.
 

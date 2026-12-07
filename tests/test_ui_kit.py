@@ -351,3 +351,93 @@ def test_nav_toggle_is_hidden_on_large_screens(client: TestClient) -> None:
     hide = css.index(".ui-header .ui-nav-toggle { display: none; }")
     show = css.index(".ui-nav-toggle:not([hidden]) { display: inline-flex;")
     assert hide < show
+
+
+class _User:
+    def __init__(self, username: str, display_name: str) -> None:
+        self.username = username
+        self.display_name = display_name
+
+
+LOGOUT = "https://auth.exemple.fr/logout"
+
+
+def _user_client(tmp_path: Path, logout_url: str | None = LOGOUT) -> TestClient:
+    """Appli dont l'utilisateur vient des en-têtes « X-Test-User » (pseudo) et « X-Test-Name »."""
+    (tmp_path / "page.html").write_text('{% extends "ui/base.html" %}', encoding="utf-8")
+
+    async def page(request: Request):
+        return templates.TemplateResponse(request, "page.html")
+
+    def current_user(request: Request) -> _User | None:
+        username = request.headers.get("x-test-user")
+        if not username:
+            return None
+        return _User(username, request.headers.get("x-test-name", ""))
+
+    app = Starlette(routes=[Route("/", page)])
+    templates = setup(
+        app, tmp_path, app_name="Démo", current_user=current_user, logout_url=logout_url
+    )
+    return TestClient(app)
+
+
+def test_logged_user_and_logout_in_header(tmp_path: Path) -> None:
+    client = _user_client(tmp_path)
+    html = client.get("/", headers={"x-test-user": "lea", "x-test-name": "Lea Martin"}).text
+    assert 'class="ui-menu ui-user"' in html
+    assert '<span class="ui-user__name">Lea Martin</span>' in html
+    assert "Connecté en tant que <strong>Lea Martin</strong>" in html and "(lea)" in html
+    assert 'href="https://auth.exemple.fr/logout">Se déconnecter</a>' in html
+    # tout à droite : après le menu Réglages
+    assert html.index("ui-settings") < html.index("ui-user")
+
+
+def test_username_when_no_display_name(tmp_path: Path) -> None:
+    html = _user_client(tmp_path).get("/", headers={"x-test-user": "lea"}).text
+    assert '<span class="ui-user__name">lea</span>' in html and "(lea)" not in html
+
+
+def test_no_user_shown_to_anonymous_visitors(tmp_path: Path) -> None:
+    assert "ui-user" not in _user_client(tmp_path).get("/").text
+
+
+def test_no_user_without_current_user(client: TestClient) -> None:
+    # Appli publique : setup() sans current_user
+    assert "ui-user" not in client.get("/").text
+
+
+def test_no_logout_link_without_logout_url(tmp_path: Path) -> None:
+    html = _user_client(tmp_path, logout_url=None).get("/", headers={"x-test-user": "lea"}).text
+    assert "ui-user" in html and "Se déconnecter" not in html
+
+
+def test_user_name_is_escaped(tmp_path: Path) -> None:
+    html = _user_client(tmp_path).get("/", headers={"x-test-user": "<b>x</b>"}).text
+    assert "<b>x</b>" not in html and "&lt;b&gt;x&lt;/b&gt;" in html
+
+
+def test_user_menu_follows_the_language(tmp_path: Path) -> None:
+    (tmp_path / "page.html").write_text('{% extends "ui/base.html" %}', encoding="utf-8")
+
+    async def page(request: Request):
+        return templates.TemplateResponse(request, "page.html")
+
+    app = Starlette(routes=[Route("/", page)])
+    templates = setup(
+        app,
+        tmp_path,
+        app_name="Démo",
+        demo=False,
+        languages=("fr", "en"),
+        current_user=lambda request: _User("lea", "Léa"),
+        logout_url="/logout",
+    )
+    client = TestClient(app)
+    client.cookies.set("lang", "en")
+    html = client.get("/").text
+    assert "Signed in as <strong>Léa</strong>" in html and ">Sign out</a>" in html
+
+
+def test_demo_page_shows_an_example_user(client: TestClient) -> None:
+    assert '<span class="ui-user__name">Léa Martin</span>' in client.get("/_charte").text

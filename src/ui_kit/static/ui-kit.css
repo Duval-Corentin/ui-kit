@@ -591,6 +591,14 @@ textarea.ui-input { min-height: 5rem; padding-top: var(--ui-space-1); padding-bo
 .ui-settings__label { margin: var(--ui-space-1) 0 0; font-size: var(--ui-text-xs); color: var(--ui-color-muted); }
 .ui-settings__label:first-child { margin-top: 0; }
 
+/* Utilisateur connecté, tout à droite de l'en-tête (macro user_menu, bloc « user » du gabarit de base) */
+.ui-user { align-self: center; }
+.ui-user__button { max-width: 16rem; padding: 0 var(--ui-space-2); font-weight: 500; }
+.ui-user__icon { display: block; flex-shrink: 0; width: 1.125rem; height: 1.125rem; fill: currentColor; }
+.ui-user__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ui-user__panel { min-width: 14rem; }
+.ui-user__who { margin: 0; padding: var(--ui-space-1) var(--ui-space-3); font-size: var(--ui-text-sm); overflow-wrap: anywhere; }
+
 /* Taille du texte choisie dans les Réglages : toute la charte est en rem, elle suit la taille de la racine */
 :root[data-text-size="large"] { font-size: 112.5%; }
 :root[data-text-size="xlarge"] { font-size: 125%; }
@@ -833,6 +841,7 @@ textarea.ui-input { min-height: 5rem; padding-top: var(--ui-space-1); padding-bo
   .ui-nav-toggle:not([hidden]) { display: inline-flex; order: 3; margin-left: auto; align-self: center; }
   .ui-header__end { order: 4; }
   .ui-settings { order: 5; } /* Réglages à droite, après le bouton Menu */
+  .ui-user { order: 6; } /* utilisateur tout à droite */
   .ui-nav {
     order: 10; flex: 1 0 100%; margin-left: 0; margin-top: var(--ui-space-1);
     flex-direction: column; align-items: stretch; overflow: visible;
@@ -847,6 +856,9 @@ textarea.ui-input { min-height: 5rem; padding-top: var(--ui-space-1); padding-bo
   .ui-container { padding: 0 var(--ui-space-4); }
   .ui-header__inner { gap: var(--ui-space-3); }
   .ui-brand__version { margin-left: calc(var(--ui-space-1) - var(--ui-space-3)); }
+  /* Icône seule ; le nom reste lu par les lecteurs d'écran */
+  .ui-user__button::after { display: none; }
+  .ui-user__name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .ui-banner { padding: var(--ui-space-1) var(--ui-space-3); font-size: var(--ui-text-2xs); line-height: 1.25; }
   .ui-toolbar { padding: var(--ui-space-1) var(--ui-space-2); }
 }

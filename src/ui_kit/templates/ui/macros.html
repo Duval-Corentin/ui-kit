@@ -269,3 +269,21 @@
     </div>
   </details>
 {%- endmacro %}
+
+
+{# Utilisateur connecté, à droite de l'en-tête (gabarit de base, bloc « user ») : son nom, et dans le menu
+   le pseudo et le lien de déconnexion de la gestion des accès. user : objet avec display_name et username
+   (auth.User des applis) ; logout_url : vide = pas de lien. Sur téléphone, le nom est masqué (icône seule). #}
+{% macro user_menu(txt, user, logout_url=None) -%}
+  {%- set name = user.display_name or user.username -%}
+  <details class="ui-menu ui-user">
+    <summary class="ui-menu__button ui-user__button" title="{{ txt.signed_in_as }} {{ name }}"><svg class="ui-user__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.4 0-8 2.2-8 5v2h16v-2c0-2.8-3.6-5-8-5z"/></svg><span class="ui-user__name">{{ name }}</span></summary>
+    <div class="ui-menu__panel ui-user__panel">
+      <p class="ui-user__who">{{ txt.signed_in_as }} <strong>{{ name }}</strong>{% if user.username and user.username != name %} <span class="ui-muted">({{ user.username }})</span>{% endif %}</p>
+      {%- if logout_url %}
+      <hr class="ui-menu__sep">
+      <a class="ui-menu__item ui-user__logout" href="{{ logout_url }}">{{ txt.logout }}</a>
+      {%- endif %}
+    </div>
+  </details>
+{%- endmacro %}
