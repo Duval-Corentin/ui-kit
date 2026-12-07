@@ -12,3 +12,4 @@ Charte graphique partagée par toutes les applis. Lis `README.md`.
 - `uv run ruff check . && uv run ruff format --check . && uv run pytest`
 - Mets à jour `CHANGELOG.md` (section « Non publié »).
 - Dans la PR, indique le type de version à publier (correctif, mineure ou majeure).
+- Pour publier : version augmentée dans `pyproject.toml` et `src/ui_kit/__init__.py`, section `## vX.Y.Z` en tête du CHANGELOG. Le tag et la release se créent seuls après le merge (`release.yml`) : ne pose jamais de tag.

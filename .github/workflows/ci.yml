@@ -15,3 +15,30 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest
+
+  # Pull request : la version qui sera publiée au merge (release.yml) est cohérente.
+  version:
+    name: Version
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # avec les tags
+      - name: Vérifier la version et le CHANGELOG
+        run: |
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          code=$(python3 -c "import re; print(re.search(r'__version__ = \"(.+?)\"', open('src/ui_kit/__init__.py').read()).group(1))")
+          if [ "$version" != "$code" ]; then
+            echo "::error::pyproject.toml dit $version, src/ui_kit/__init__.py dit $code"
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "::warning::v$version existe déjà : sans montée de version, ce changement ne sera pas publié au merge."
+            exit 0
+          fi
+          if ! grep -qx "## v$version" CHANGELOG.md; then
+            echo "::error::Pas de section « ## v$version » dans CHANGELOG.md : la release du merge échouerait."
+            exit 1
+          fi
+          echo "v$version sera publiée au merge."
