@@ -342,7 +342,15 @@ def test_text_sizes_are_defined(client: TestClient) -> None:
     css = client.get("/_ui/ui-kit.css").text
     js = client.get("/_ui/ui-kit.js").text
     assert ':root[data-text-size="large"]' in css and ':root[data-text-size="xlarge"]' in css
+    assert "--ui-text-scale: 1.125" in css and "--ui-text-scale: 1.25" in css
     assert '"text_size"' in js and "uiLang" in js
+
+
+def test_root_text_grows_on_large_screens(client: TestClient) -> None:
+    css = client.get("/_ui/ui-kit.css").text
+    # 100 % jusqu'à 1 600 px de large, puis selon la largeur, au plus 150 %,
+    # multiplié par la taille choisie dans les Réglages
+    assert "font-size: calc(clamp(100%, 65% + 0.35vw, 150%) * var(--ui-text-scale, 1));" in css
 
 
 def test_nav_toggle_is_hidden_on_large_screens(client: TestClient) -> None:
