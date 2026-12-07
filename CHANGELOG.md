@@ -2,6 +2,14 @@
 
 ## Non publié
 
+## v1.2.0
+**Utilisateur connecté** à droite de l'en-tête, avec un lien pour se déconnecter (version mineure : rien ne change pour une appli qui ne s'en sert pas).
+
+- `setup(current_user=…, logout_url=…)` : `current_user(request)` donne l'utilisateur connecté (objet avec `username` et `display_name`, comme `auth.User` des applis) ou None ; `logout_url` est l'adresse de déconnexion de la gestion des accès.
+- Nouveau bloc `user` de `ui/base.html`, tout à droite (après le menu Réglages), et macro `user_menu(txt, user, logout_url)` : icône et nom affiché (le pseudo s'il n'y en a pas) ; le menu redit le nom et le pseudo, puis « Se déconnecter ». Sur téléphone (≤ 40rem), l'icône seule.
+- Rien n'est montré à un visiteur anonyme, ni sans `current_user` (appli publique) : une page publique d'une appli en partie réservée ne reçoit pas l'utilisateur et n'affiche donc rien.
+- Textes en français et en anglais (`signed_in_as`, `logout`) ; la page `/_charte` montre un exemple quand personne n'est connecté.
+
 ## v1.1.1
 - Correctif : le bouton « Menu » de la navigation (`.ui-nav-toggle`) s'affichait aussi sur grand écran, à côté des liens : `.ui-btn` passait devant la règle qui le masque. Il n'apparaît plus que sur petit écran (≤ 48rem).
 

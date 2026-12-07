@@ -37,6 +37,12 @@
       {% block header_end %}{% endblock %}
       {#- Menu Réglages (taille du texte, thème, langue), présent par défaut ; vider le bloc pour le retirer. -#}
       {% block settings %}{{ ui_kit_c.settings_menu(ui_txt, ui.languages, ui_lang) }}{% endblock %}
+      {#- Utilisateur connecté, tout à droite : nom et déconnexion (setup(current_user=…, logout_url=…)).
+          Rien pour un visiteur anonyme, ni dans une appli ou une page publique. -#}
+      {% block user %}
+        {%- set ui_account = ui_user(request if request is defined else None) -%}
+        {%- if ui_account %}{{ ui_kit_c.user_menu(ui_txt, ui_account, ui.logout_url) }}{% endif -%}
+      {% endblock %}
     </div>
   </header>
 
