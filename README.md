@@ -67,8 +67,8 @@ La page **`/_charte`** de chaque appli montre tous les composants. Elle sert à 
 
 ## Publier une nouvelle version
 
-1. Modifier, mettre à jour `CHANGELOG.md`, puis augmenter la version dans `pyproject.toml` **et** `src/ui_kit/__init__.py`.
-2. Merger, puis créer le tag : `git tag v0.2.0 && git push --tags`.
+1. Dans la PR : augmenter la version dans `pyproject.toml` **et** `src/ui_kit/__init__.py`, et ajouter sa section `## vX.Y.Z` en tête de `CHANGELOG.md` (sous « Non publié »). La CI de la PR le vérifie (job « Version ») ; elle prévient si la version a déjà son tag, car rien ne serait publié.
+2. Merger. Une fois la CI de `main` réussie, `.github/workflows/release.yml` crée le tag `vX.Y.Z` et la release GitHub avec la section du CHANGELOG. Personne ne pose de tag à la main.
 3. Dans chaque appli, une PR change `@v0.1.0` en `@v0.2.0`, lance `uv lock`, et vérifie `/_charte`.
 
 Versionnement : **correctif** (0.1.x) pour un ajustement visuel, **mineure** (0.x.0) pour un nouveau composant, **majeure** pour un changement qui casse les gabarits existants (classe renommée, bloc supprimé).

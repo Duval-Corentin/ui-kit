@@ -1,6 +1,7 @@
 # Journal des versions
 
 ## Non publié
+- Publication automatique : après le merge sur `main` et une CI réussie, `release.yml` crée le tag `vX.Y.Z` et la release GitHub (section du CHANGELOG) si la version de `pyproject.toml` n'a pas encore de tag. La CI des PR vérifie la version et le CHANGELOG (job « Version »).
 
 ## v1.3.0
 **Texte plus grand sur les grands écrans** (version mineure : rien à changer dans les applis).

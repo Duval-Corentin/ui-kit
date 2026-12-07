@@ -1,0 +1,43 @@
+# Release : une fois la CI de main réussie, si la version de pyproject.toml n'a pas encore de tag,
+# crée le tag vX.Y.Z et la release GitHub, avec la section « ## vX.Y.Z » de CHANGELOG.md.
+# Les applis épinglent ui-kit par ce tag (pyproject.toml : ui-kit @ git+https://…/ui-kit@vX.Y.Z).
+
+name: Release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+jobs:
+  release:
+    name: Tag et release
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0   # avec les tags
+      - name: Créer le tag et la release si la version est nouvelle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          tag="v$version"
+          # Les anciennes versions ont un tag posé à la main, sans release : le tag suffit pour ne rien refaire.
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "$tag existe déjà : rien à faire"
+            exit 0
+          fi
+          # Section « ## vX.Y.Z » du CHANGELOG, jusqu'à la section suivante
+          awk -v v="## $tag" '/^## /{ if (dedans) exit; if ($0 == v) { dedans = 1; next } } dedans' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "Pas de section « ## $tag » dans CHANGELOG.md" >&2
+            exit 1
+          fi
+          gh release create "$tag" --target "$COMMIT" --title "$tag" --notes-file notes.md
